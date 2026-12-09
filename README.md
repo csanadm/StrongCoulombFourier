@@ -32,7 +32,7 @@ The formalism combines and extends:
 
 ## Example correlation functions
 
-<img width="600" alt="pp correlation functions for several Lévy exponents and scales" src="img/pp_curves" />
+<img width="600" alt="pp correlation functions for several Lévy exponents and scales" src="img/pp_curves.png" />
 
 *Output of `examples/plot_pp_root.cpp` ($\lambda = 1$, $f_0 = 7.82$ fm, $d_0 = 2.77$ fm). Left: varying the Lévy exponent $\alpha$ at $R = 3$ fm, with the Coulomb + Fermi–Dirac part alone (dashed) for comparison. Right: varying $R$ at $\alpha = 1.4$. The strong interaction creates the peak near $k^{\ast} \approx 20$ MeV/$c$; the Coulomb repulsion suppresses $C_2$ at the smallest $k^{\ast}$. At $\alpha = 1.0$ the peak no longer rises above the $\alpha = 1.2$ curve because the $D(\mathbf 0)$ finite-range term is outside its range of validity there (see below).*
 
