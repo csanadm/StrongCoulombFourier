@@ -199,12 +199,15 @@ int main(int argc, char** argv) {
     gg->SetLineWidth(2);
     gg->Draw("L SAME");
 
-    TLegend leg(0.42, 0.66, 0.94, 0.88);
+    // Legend: fitted parameters and fit quality for both models
+    TLegend leg(0.40, 0.60, 0.94, 0.88);
     leg.SetBorderSize(0);
     leg.SetFillStyle(0);
     leg.AddEntry(&gdata, "data", "p");
     leg.AddEntry(gl, Form("Levy: R = %.2f fm, #alpha = %.2f, #lambda = %.2f", lfit.par[2], lfit.par[3], lfit.par[1]), "l");
+    leg.AddEntry(static_cast<TObject*>(nullptr), Form("#chi^{2}/NDF = %.1f/%d", lfit.chi2, lfit.ndf), "");
     leg.AddEntry(gg, Form("Gauss: R = %.2f fm, #lambda = %.2f", gfit.par[2], gfit.par[1]), "l");
+    leg.AddEntry(static_cast<TObject*>(nullptr), Form("#chi^{2}/NDF = %.1f/%d", gfit.chi2, gfit.ndf), "");
     leg.Draw();
 
     c.SaveAs("fit_txt_pp.pdf");
