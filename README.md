@@ -4,6 +4,10 @@ Fast Fourier-space calculation of proton–proton correlation functions with **C
 
 The library (`ppfsi` namespace, `include/pp_fsi_calc.hpp`) precomputes source-independent kernels once on your $k^*$ bins. Each full correlation curve then costs about 0.1 ms, so it can sit inside a $\chi^2$ fit.
 
+![Lévy and Gaussian fits to the example pp correlation function](img/fit_txt_pp.png)
+
+*Output of `examples/fit_txt_pp.cpp` on the shipped synthetic data (true values $R = 2.6$ fm, $\alpha = 1.45$, $\lambda = 0.72$). The Lévy fit recovers them ($\chi^2/{\rm NDF} = 40/46$); a Gaussian source ($\alpha = 2$) fits clearly worse ($101/47$), most visibly at low $q_{\rm inv}$.*
+
 ## Physics content
 
 For a pair with relative momentum $k^* = q_{\rm inv}/2$ in the pair rest frame, the correlation function is
@@ -23,6 +27,12 @@ The formalism combines and extends:
 - M. Nagy, A. Purzsa, M. Csanád, D. Kincses, *Eur. Phys. J. C* **83**, 1015 (2023), arXiv:2308.10745
 - M. Nagy, M. Csanád, D. Kincses, *Eur. Phys. J. C* **86**, 560 (2026), arXiv:2601.19626
 - M. Nagy, F. Fejes, D. Kincses, M. Csanád, arXiv:XXXX.XXXXX (this code)
+
+## Example correlation functions
+
+![pp correlation functions for several Lévy exponents and scales](img/pp_curves.png)
+
+*Output of `examples/plot_pp_root.cpp` ($\lambda = 1$, $f_0 = 7.82$ fm, $d_0 = 2.77$ fm). Left: varying the Lévy exponent $\alpha$ at $R = 3$ fm, with the Coulomb + Fermi–Dirac part alone (dashed) for comparison. Right: varying $R$ at $\alpha = 1.4$. The strong interaction creates the peak near $k^* \approx 20$ MeV/$c$; the Coulomb repulsion suppresses $C_2$ at the smallest $k^*$. At $\alpha = 1.0$ the peak no longer rises above the $\alpha = 1.2$ curve because the $D(\mathbf 0)$ finite-range term is outside its range of validity there (see below).*
 
 ## Validity and caveats
 
@@ -46,6 +56,7 @@ The formalism combines and extends:
 | `examples/fit_pp_root.cpp` | Fit example on a histogram generated in memory (ROOT + Minuit2) |
 | `examples/plot_pp_root.cpp` | Plots families of curves with ROOT |
 | `data/example_pp_correlation.txt` | Synthetic pp correlation function with known parameters |
+| `img/` | Example plots shown in this README |
 
 ## Requirements
 
@@ -110,3 +121,4 @@ On one CPU core: precomputing 50 bins with 40 nodes takes about 0.4 s, and a ful
 ## Citation
 
 If you use this code, please cite the papers listed under Physics content.
+<img width="1632" height="1144" alt="fit_txt_pp" src="https://github.com/user-attachments/assets/ae4a9971-4bc2-4f22-8f28-4257e6577e7b" />
