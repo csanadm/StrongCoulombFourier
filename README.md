@@ -28,7 +28,7 @@ The formalism combines and extends:
 - D. Kincses, M. Nagy, M. Csanád, *Phys. Rev. C* **102**, 064912 (2020), arXiv:1912.01381
 - M. Nagy, A. Purzsa, M. Csanád, D. Kincses, *Eur. Phys. J. C* **83**, 1015 (2023), arXiv:2308.10745
 - M. Nagy, M. Csanád, D. Kincses, *Eur. Phys. J. C* **86**, 560 (2026), arXiv:2601.19626
-- M. Nagy, F. Fejes, D. Kincses, M. Csanád, arXiv:XXXX.XXXXX (this code)
+- F. Fejes, M. Nagy, D. Kincses, M. Csanád, arXiv:XXXX.XXXXX (this code)
 
 ## Example correlation functions
 
