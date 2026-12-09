@@ -2,7 +2,7 @@
 
 Fast Fourier-space calculation of proton–proton correlation functions with **Coulomb and $s$-wave strong ($f_0, d_0$) final-state interactions** for **Lévy-stable** (or arbitrary spherical) sources, with a ROOT/Minuit2 fitting example.
 
-The library (`ppfsi` namespace, `include/pp_fsi_calc.hpp`) precomputes source-independent kernels once on your $k^*$ bins. Each full correlation curve then costs about 0.1 ms, so it can sit inside a $\chi^2$ fit.
+The library (`ppfsi` namespace, `include/pp_fsi_calc.hpp`) precomputes source-independent kernels once on your $k^{\ast}$ bins. Each full correlation curve then costs about 0.1 ms, so it can sit inside a $\chi^2$ fit.
 
 ![Lévy and Gaussian fits to the example pp correlation function](img/fit_txt_pp.png)
 
@@ -10,16 +10,18 @@ The library (`ppfsi` namespace, `include/pp_fsi_calc.hpp`) precomputes source-in
 
 ## Physics content
 
-For a pair with relative momentum $k^* = q_{\rm inv}/2$ in the pair rest frame, the correlation function is
+For a pair with relative momentum $k^{\ast} = q_{\rm inv}/2$ in the pair rest frame, the correlation function is
 
-$$C_2 = 1-\lambda+\lambda\,\Big\{A_c\big[I_1-\tfrac12 I_2\big] + 2k e^{\pi\eta/2}A_c\,{\rm Re}\big[iN^*f_c^*I_4\big] + 2k^2e^{\pi\eta}A_c^2|f_c|^2 I_3 + \Delta C_{\rm eff}\Big\},$$
+```math
+C_2 = 1-\lambda+\lambda\,\Big\lbrace A_c\big[I_1-\tfrac12 I_2\big] + 2k e^{\pi\eta/2}A_c\,{\rm Re}\big[iN^*f_c^*I_4\big] + 2k^2e^{\pi\eta}A_c^2|f_c|^2 I_3 + \Delta C_{\rm eff}\Big\rbrace,
+```
 
 with the Gamow factor $A_c(\eta)$, the Coulomb-modified scattering amplitude $f_c(k)$ built from $(f_0,d_0)$, and the four master integrals $I_1\ldots I_4$ evaluated in Fourier space:
 
 - **Coulomb + quantum statistics:** $I_1$, $I_2$, for unpolarised spin-½ fermions (1/4 singlet, 3/4 triplet).
 - **Strong interaction in the $^1S_0$ singlet:** the interference term $I_4$ and the strong-squared term $I_3$.
 - **Finite-range correction:** the Lednický–Lyuboshitz term $\Delta C_{\rm eff} = -\pi D(\mathbf 0)\,A_c|f_c|^2 d_0$.
-- **Sources:** spherical Lévy sources, $f(q)=\exp[-(qR)^\alpha]$, so $R$ is the usual Lévy scale of $C_2 = 1+\lambda e^{-(QR)^\alpha}$ with $Q=2k^*$. Optionally the source is spherical in LCMS and boosted to the pair frame with transverse velocity $\beta_T$; any other spherical (or direction-averaged 3D) source can be passed as $f_s(q)$.
+- **Sources:** spherical Lévy sources, $f(q)=\exp[-(qR)^\alpha]$, so $R$ is the usual Lévy scale of $C_2 = 1+\lambda e^{-(QR)^\alpha}$ with $Q=2k^{\ast}$. Optionally the source is spherical in LCMS and boosted to the pair frame with transverse velocity $\beta_T$; any other spherical (or direction-averaged 3D) source can be passed as $f_s(q)$.
 
 The formalism combines and extends:
 
@@ -32,15 +34,15 @@ The formalism combines and extends:
 
 ![pp correlation functions for several Lévy exponents and scales](img/pp_curves.png)
 
-*Output of `examples/plot_pp_root.cpp` ($\lambda = 1$, $f_0 = 7.82$ fm, $d_0 = 2.77$ fm). Left: varying the Lévy exponent $\alpha$ at $R = 3$ fm, with the Coulomb + Fermi–Dirac part alone (dashed) for comparison. Right: varying $R$ at $\alpha = 1.4$. The strong interaction creates the peak near $k^* \approx 20$ MeV/$c$; the Coulomb repulsion suppresses $C_2$ at the smallest $k^*$. At $\alpha = 1.0$ the peak no longer rises above the $\alpha = 1.2$ curve because the $D(\mathbf 0)$ finite-range term is outside its range of validity there (see below).*
+*Output of `examples/plot_pp_root.cpp` ($\lambda = 1$, $f_0 = 7.82$ fm, $d_0 = 2.77$ fm). Left: varying the Lévy exponent $\alpha$ at $R = 3$ fm, with the Coulomb + Fermi–Dirac part alone (dashed) for comparison. Right: varying $R$ at $\alpha = 1.4$. The strong interaction creates the peak near $k^{\ast} \approx 20$ MeV/$c$; the Coulomb repulsion suppresses $C_2$ at the smallest $k^{\ast}$. At $\alpha = 1.0$ the peak no longer rises above the $\alpha = 1.2$ curve because the $D(\mathbf 0)$ finite-range term is outside its range of validity there (see below).*
 
 ## Validity and caveats
 
-- **Precision.** For $k^* \ge 4$ MeV/$c$ the integrals agree with direct coordinate-space calculations to $\lesssim 3\times10^{-4}$ (Gaussian, Lévy and Cauchy sources). Below about 3 MeV/$c$ the default 40 quadrature nodes are not enough for $I_1$: exclude those bins or raise the node count.
+- **Precision.** For $k^{\ast} \ge 4$ MeV/$c$ the integrals agree with direct coordinate-space calculations to $\lesssim 3\times10^{-4}$ (Gaussian, Lévy and Cauchy sources). Below about 3 MeV/$c$ the default 40 quadrature nodes are not enough for $I_1$: exclude those bins or raise the node count.
 - **Finite-range ($d_0$) term.** The default `include_eff_range = true` term uses the pair density at the origin, $D(\mathbf 0)$. Compared with exact Schrödinger solutions for potentials with the same $(f_0,d_0)$, it is accurate to a few per cent for $R \gtrsim 2$ fm and $\alpha \gtrsim 1.4$. For compact or $\alpha \approx 1$ sources it fails: for a Gaussian with $R=1.2$ fm the peak comes out about 0.8 too low, and for a Cauchy source with $R=1$ fm it gives $C_2<0$. Do not use it in that regime.
-- **Partial waves and amplitude.** Only the $s$-wave strong interaction is included, with the effective-range form of $f_c$. Triplet $P$-waves are neglected; they are expected to matter at the few-per-cent level for small sources at $k^* \gtrsim 80$ MeV/$c$.
+- **Partial waves and amplitude.** Only the $s$-wave strong interaction is included, with the effective-range form of $f_c$. Triplet $P$-waves are neglected; they are expected to matter at the few-per-cent level for small sources at $k^{\ast} \gtrsim 80$ MeV/$c$.
 - **Pair types.** `PairType::ProtonProton` covers identical spin-½ particles with like charges; other such pairs (e.g. $\Xi^-\Xi^-$) can be computed by passing their mass to the constructor, but this is not yet validated. `IdenticalBoson` covers like-sign pions or kaons. `NonIdentical` covers only equal-mass, like-sign pairs: unequal masses, opposite charges and neutral pairs are not supported yet.
-- **One dimension.** The model gives $C_2(k^*)$ averaged over pair directions. Direction-dependent 3D correlation functions are not implemented.
+- **One dimension.** The model gives $C_2(k^{\ast})$ averaged over pair directions. Direction-dependent 3D correlation functions are not implemented.
 
 ## Directory layout
 
@@ -110,7 +112,7 @@ for (std::size_t i = 0; i < calc.num_bins(); ++i) {
 
 ### Units and conventions
 
-- $k^*$ in MeV/$c$, $q$ in fm$^{-1}$, $R$, $f_0$, $d_0$ in fm.
+- $k^{\ast}$ in MeV/$c$, $q$ in fm$^{-1}$, $R$, $f_0$, $d_0$ in fm.
 - Lednický sign convention: $f_0 > 0$ for an attractive interaction. The defaults are $f_0 = 7.82$ fm and $d_0 = 2.77$ fm for the pp $^1S_0$ channel.
 - With $\beta_T>0$, $R$ is the LCMS radius; the code stretches $R_{\rm out}$ by $\gamma_T$ and averages over pair directions exactly.
 
@@ -121,4 +123,3 @@ On one CPU core: precomputing 50 bins with 40 nodes takes about 0.4 s, and a ful
 ## Citation
 
 If you use this code, please cite the papers listed under Physics content.
-<img width="1632" height="1144" alt="fit_txt_pp" src="https://github.com/user-attachments/assets/ae4a9971-4bc2-4f22-8f28-4257e6577e7b" />
