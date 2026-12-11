@@ -56,13 +56,20 @@ The formalism combines and extends:
 `make check` (or `ctest`) runs two suites:
 
 - **ppfsi regression.** The original pp API reproduces the results of the original pp code to $2\times10^{-14}$ relative, over 1029 values: pp, $\pi\pi$, $KK$ and non-identical pairs, five sources, four $(f_0,d_0)$ sets, general and direct evaluation.
-- **Independent coordinate-space reference** (`tests/rspace_reference.hpp`). This integrates $\int D(r)\,|\Psi|^2$ with $\Psi$ built from ${}_1F_1$ (Kummer's equation) and $H^+ = G_0 + iF_0$ (Coulomb equation), for both signs of $\eta$ and for $\eta=0$, including (anti)symmetrisation. For $k^\ast$ from 5 to 150 MeV/$c$ every pair class agrees within $3\times10^{-4}$, in most cases within $10^{-4}$. This covers pp, $\pi^+\pi^+$, $\Lambda\Lambda$, $K^0_SK^0_S$ (Flatté), $p\Lambda$ (two channels), $p\Xi^-$ (four channels, complex $f_0$, attractive), $\pi^+\pi^-$ and $pK^+$ (unequal masses), with Gaussian and Cauchy ($\alpha=1$) sources. The $\eta=0$ results also agree with the analytic Lednický–Lyuboshitz formula to $10^{-4}$.
+- **Independent coordinate-space reference** (`tests/rspace_reference.hpp`). This integrates $\int D(r)\,|\Psi|^2$ with $\Psi$ built from ${}_1F_1$ (Kummer's equation) and $H^+ = G_0 + iF_0$ (Coulomb equation), for both signs of $\eta$ and for $\eta=0$, including (anti)symmetrisation. It covers pp, $\pi^+\pi^+$, $\Lambda\Lambda$, $K^0_SK^0_S$ (Flatté), $p\Lambda$ (two channels), $p\Xi^-$ (four channels, complex $f_0$, attractive), $\pi^+\pi^-$ and $pK^+$ (unequal masses). Every pair is tested with a Gaussian source at $k^\ast = 5$, 10, 20, 40, 80 and 150 MeV/$c$; pp and $p\Xi^-$ are also tested with a Cauchy ($\alpha=1$) source at 40, 80 and 150 MeV/$c$. The test tolerance is $3\times10^{-4}$; the largest difference found is $1.7\times10^{-4}$ (pp, Gaussian). The $\eta=0$ results also agree with the analytic Lednický–Lyuboshitz formula to $10^{-4}$.
 
 ## Validity and caveats
 
-- **Precision.** For $k^{\ast} \ge 4$ MeV/$c$ the integrals agree with the coordinate-space reference to $\lesssim 3\times10^{-4}$. Below about 3 MeV/$c$ the default 40 quadrature nodes are not enough: exclude those bins or raise `n_nodes`.
+- **Precision.** In all tested cases ($k^{\ast} \ge 5$ MeV/$c$) the correlation function agrees with the coordinate-space reference to within $2\times10^{-4}$. Below about 3 MeV/$c$ the default 40 quadrature nodes are not enough: exclude those bins or raise `n_nodes`.
 - **I3 kernel quadrature.** The new calculator uses an endpoint-clustered inner rule (`InnerRule::Mapped`, 48 nodes). The original rule (`InnerRule::Legacy`, 32 nodes) converges slowly: its relative error in the $|f_c|^2$ term is a few $\times10^{-4}$ for pp, and up to $10^{-3}$ for attractive Coulomb. The `ppfsi` compatibility API keeps the legacy rule, so its results stay identical to the original pp code.
-- **Finite-range ($d_0$) term.** It uses the pair density at the origin, $D(\mathbf 0)$. Compared with exact Schrödinger solutions for pp, it is accurate to a few per cent for $R \gtrsim 2$ fm and $\alpha \gtrsim 1.4$. For compact or $\alpha \approx 1$ sources it fails: for a Gaussian with $R=1.2$ fm the pp peak comes out about 0.8 too low, and for a Cauchy source with $R=1$ fm it gives $C_2<0$. **This matters for $p\Lambda$, $p\Xi^-$ and $\Lambda\Lambda$ in small systems ($R \approx 1$–1.5 fm):** switch it off (`set_finite_range(false)`) or treat it as a systematic uncertainty. A better treatment for small sources is planned.
+- **Finite-range ($d_0$) term.** It uses the pair density at the origin, $D(\mathbf 0)$. Compared with exact Schrödinger solutions for pp, the error of the strong-interaction part of $C$ at its peak stays below 5% (10%) if the Lévy scale $R$ is at least
+
+  | $\alpha$ | 1.0 | 1.2 | 1.4 | 1.6 | 1.8 | 2.0 |
+  |---|---|---|---|---|---|---|
+  | $R_{\min}$ for 5% (fm) | 4.3 | 3.1 | 2.5 | 2.1 | 1.9 | 1.7 |
+  | $R_{\min}$ for 10% (fm) | 3.5 | 2.5 | 2.0 | 1.7 | 1.6 | 1.4 |
+
+  Below these limits it underestimates the strong-interaction part, strongly for compact sources: for a Gaussian with $R=1.2$ fm the pp peak comes out about 0.8 too low, and for a Cauchy source with $R=1$ fm it gives $C_2<0$. **This matters for $p\Lambda$, $p\Xi^-$ and $\Lambda\Lambda$ in small systems ($R \approx 1$–1.5 fm):** switch it off (`set_finite_range(false)`) or treat it as a systematic uncertainty. The limits above are for pp; for other pairs the error depends on the interaction.
 - **Partial waves and channels.** Only $s$-wave strong interactions are included. Channels add incoherently. For isospin channels this assumes that the charge-exchange final states are degenerate in mass (e.g. $p\Xi^-\leftrightarrow n\Xi^0$); coupled-channel threshold effects and the Lednický correction for inelastic channels are not included.
 - **Presets carry no strong parameters** except pp ($f_0 = 7.82$ fm, $d_0 = 2.77$ fm). For all other pairs, set the amplitude of each channel yourself; a channel with no amplitude gets Coulomb and quantum statistics only.
 - **One dimension.** The model gives $C(k^{\ast})$ averaged over pair directions. Only the direction-averaged source matters, so a shifted source for non-identical pairs can be passed through its angle-averaged $f_s(q)$. Direction-dependent 3D correlation functions are not implemented.
@@ -163,7 +170,7 @@ calc.set_finite_range(false);              // see the finite-range caveat
 calc.set_kstar_bins(kstar_MeV);
 
 // 3. In the chi^2 function (about 2 microseconds per bin)
-const Source src = Source::levy(R, alpha);          // or levy2(R1, R2, alpha), or general(fs, D0)
+const Source src = Source::levy(R, alpha);          // or levy2(R1, R2, alpha), levy_product(R1, alpha1, R2, alpha2), or general(fs, D0)
 for (std::size_t i = 0; i < calc.num_bins(); ++i) {
     const Components c = calc.evaluate(i, src, lambda);   // c.total, c.core (lambda = 1), c.coulomb, ...
     // chi2 += ...
