@@ -92,6 +92,7 @@ The formalism combines and extends:
 | `python/bindings.cpp`, `setup.py`, `pyproject.toml` | Python module `strongcoulomb` (pybind11) |
 | `tests/` | Validation suite, coordinate-space reference, ppfsi regression baseline |
 | `data/` | Synthetic pp ($q_{\rm inv}$) and $p\Lambda$ ($k^\ast$) correlation functions with known parameters |
+| `paper/` | Scripts and data that reproduce the figures and tables of the general-pairs paper (see `paper/README.md`) |
 
 ## Requirements
 

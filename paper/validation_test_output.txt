@@ -1,0 +1,93 @@
+[r-space] pp (identical fermions, eta>0), f0=7.82 d0=2.77  (a_B = 57.64 fm, Gauss R = 1.50 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.6847)                              0.5187498    0.5187399   9.9e-06
+  ok   k* =  10.0 MeV/c (eta = +0.3423)                              2.9998711    2.9999092   3.8e-05
+  ok   k* =  20.0 MeV/c (eta = +0.1712)                              5.5378327    5.5376650   1.7e-04
+  ok   k* =  40.0 MeV/c (eta = +0.0856)                              2.7873673    2.7875026   1.4e-04
+  ok   k* =  80.0 MeV/c (eta = +0.0428)                              1.1698396    1.1699073   6.8e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0228)                              1.0151397    1.0151478   8.1e-06
+[r-space] pi+pi+ (identical bosons, eta>0), f0=0.5  (a_B = 387.49 fm, Gauss R = 2.00 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.1018)                              1.8866821    1.8866759   6.2e-06
+  ok   k* =  10.0 MeV/c (eta = +0.0509)                              2.2129053    2.2129224   1.7e-05
+  ok   k* =  20.0 MeV/c (eta = +0.0255)                              2.2610622    2.2611138   5.2e-05
+  ok   k* =  40.0 MeV/c (eta = +0.0127)                              1.8819766    1.8820487   7.2e-05
+  ok   k* =  80.0 MeV/c (eta = +0.0064)                              1.2056142    1.2056360   2.2e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0034)                              1.0277965    1.0277977   1.2e-06
+[r-space] LambdaLambda (identical neutral fermions), f0=0.8 d0=3  (a_B = inf fm, Gauss R = 1.20 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.0000)                              0.9870754    0.9870887   1.3e-05
+  ok   k* =  10.0 MeV/c (eta = +0.0000)                              0.9866472    0.9866615   1.4e-05
+  ok   k* =  20.0 MeV/c (eta = +0.0000)                              0.9851961    0.9852217   2.6e-05
+  ok   k* =  40.0 MeV/c (eta = +0.0000)                              0.9828695    0.9829102   4.1e-05
+  ok   k* =  80.0 MeV/c (eta = +0.0000)                              0.9963557    0.9963891   3.3e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0000)                              1.0200499    1.0200538   3.9e-06
+[r-space] K0sK0s (identical neutral bosons), Flatte  (a_B = inf fm, Gauss R = 1.50 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.0000)                              1.8428808    1.8428670   1.4e-05
+  ok   k* =  10.0 MeV/c (eta = +0.0000)                              1.7586465    1.7586313   1.5e-05
+  ok   k* =  20.0 MeV/c (eta = +0.0000)                              1.5764790    1.5764521   2.7e-05
+  ok   k* =  40.0 MeV/c (eta = +0.0000)                              1.2126058    1.2125660   4.0e-05
+  ok   k* =  80.0 MeV/c (eta = +0.0000)                              0.7924400    0.7924119   2.8e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0000)                              0.8518547    0.8518534   1.4e-06
+[r-space] pLambda (non-identical, one neutral), 2 channels  (a_B = inf fm, Gauss R = 1.30 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.0000)                              3.9690887    3.9690146   7.4e-05
+  ok   k* =  10.0 MeV/c (eta = +0.0000)                              3.8810684    3.8811360   6.8e-05
+  ok   k* =  20.0 MeV/c (eta = +0.0000)                              3.5680999    3.5682190   1.2e-04
+  ok   k* =  40.0 MeV/c (eta = +0.0000)                              2.7233794    2.7235394   1.6e-04
+  ok   k* =  80.0 MeV/c (eta = +0.0000)                              1.5535846    1.5536741   9.0e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0000)                              1.0718888    1.0718943   5.4e-06
+[r-space] pXi- (attractive Coulomb), 4 channels, complex f0  (a_B = -49.28 fm, Gauss R = 1.30 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = -0.8009)                              5.9008550    5.9007873   6.8e-05
+  ok   k* =  10.0 MeV/c (eta = -0.4004)                              3.1466146    3.1466090   5.6e-06
+  ok   k* =  20.0 MeV/c (eta = -0.2002)                              1.9657423    1.9657399   2.3e-06
+  ok   k* =  40.0 MeV/c (eta = -0.1001)                              1.4309841    1.4309588   2.5e-05
+  ok   k* =  80.0 MeV/c (eta = -0.0501)                              1.1380894    1.1380781   1.1e-05
+  ok   k* = 150.0 MeV/c (eta = -0.0267)                              1.0223143    1.0223068   7.4e-06
+[r-space] pi+pi- (attractive Coulomb, light), I=0,2  (a_B = -387.49 fm, Gauss R = 3.00 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = -0.1018)                              1.3582352    1.3582347   5.5e-07
+  ok   k* =  10.0 MeV/c (eta = -0.0509)                              1.1700710    1.1700720   1.0e-06
+  ok   k* =  20.0 MeV/c (eta = -0.0255)                              1.0786612    1.0786630   1.8e-06
+  ok   k* =  40.0 MeV/c (eta = -0.0127)                              1.0284206    1.0284203   3.7e-07
+  ok   k* =  80.0 MeV/c (eta = -0.0064)                              1.0063010    1.0062989   2.1e-06
+  ok   k* = 150.0 MeV/c (eta = -0.0034)                              1.0016538    1.0016526   1.2e-06
+[r-space] pK+ (repulsive, unequal masses)  (a_B = 83.59 fm, Gauss R = 1.50 fm, n_inner = 48)
+  ok   k* =   5.0 MeV/c (eta = +0.4721)                              0.1452843    0.1452840   3.4e-07
+  ok   k* =  10.0 MeV/c (eta = +0.2361)                              0.3906651    0.3906656   4.4e-07
+  ok   k* =  20.0 MeV/c (eta = +0.1180)                              0.6051083    0.6051146   6.3e-06
+  ok   k* =  40.0 MeV/c (eta = +0.0590)                              0.7566596    0.7566535   6.1e-06
+  ok   k* =  80.0 MeV/c (eta = +0.0295)                              0.8869812    0.8869747   6.5e-06
+  ok   k* = 150.0 MeV/c (eta = +0.0157)                              0.9689049    0.9689093   4.4e-06
+[r-space] pp, Cauchy source (alpha = 1)  (a_B = 57.64 fm, Cauchy R = 1.50 fm, n_inner = 48)
+  ok   k* =  40.0 MeV/c (eta = +0.0856)                              5.1965789    5.1966836   1.0e-04
+  ok   k* =  80.0 MeV/c (eta = +0.0428)                              1.7852965    1.7853836   8.7e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0228)                              1.0979423    1.0979877   4.5e-05
+[r-space] pXi-, Cauchy source (alpha = 1)  (a_B = -49.28 fm, Cauchy R = 1.50 fm, n_inner = 48)
+  ok   k* =  40.0 MeV/c (eta = -0.1001)                              1.2509269    1.2509188   8.1e-06
+  ok   k* =  80.0 MeV/c (eta = -0.0501)                              1.1025372    1.1025229   1.4e-05
+  ok   k* = 150.0 MeV/c (eta = -0.0267)                              1.0386398    1.0386327   7.1e-06
+[analytic] eta = 0 non-identical vs Lednicky-Lyuboshitz (Gauss R = 1.5 fm, f0 = 1.1+0.4i)
+  ok   k* =   4.0 MeV/c                                              2.0941813    2.0942142   3.3e-05
+  ok   k* =  10.0 MeV/c                                              2.0269703    2.0270057   3.5e-05
+  ok   k* =  20.0 MeV/c                                              1.8933454    1.8934089   6.3e-05
+  ok   k* =  40.0 MeV/c                                              1.5953122    1.5953986   8.6e-05
+  ok   k* =  80.0 MeV/c                                              1.1565991    1.1566439   4.5e-05
+  ok   k* = 150.0 MeV/c                                              0.9903319    0.9903332   1.3e-06
+  ok   k* = 300.0 MeV/c                                              0.9929293    0.9929293   2.0e-13
+[identities]
+  ok   channel splitting, k* = 7                                     0.6630828    0.6630828   0.0e+00
+  ok   channel splitting, k* = 33                                    1.4666575    1.4666575   0.0e+00
+  ok   per-call amplitude override                                   0.4069864    0.4069864   0.0e+00
+  ok   Q2 -> k*, equal masses: k* = sqrt(Q2)/2                       0.0500000    0.0500000   5.3e-16
+  ok   k* -> Q2 -> k* round trip (p Lambda)                          0.1230000    0.1230000   3.7e-16
+  ok   Q2 at threshold = -(m1-m2)^2 (p Lambda)                      -0.0314747   -0.0314747   7.8e-16
+  ok   set_qinv_bins: k* = q_inv / 2                                50.0000000   50.0000000   0.0e+00
+  ok   numerical D(0) vs analytic, alpha = 1.0                       1.0000000    1.0000000   5.9e-15
+  ok   numerical D(0) vs analytic, alpha = 1.4                       1.0000000    1.0000000   5.3e-15
+  ok   numerical D(0) vs analytic, alpha = 2.0                       1.0000000    1.0000000   1.9e-15
+  ok   levy2(R, R) == levy(R)                                        2.0000000    2.0000000   0.0e+00
+  ok   levy_product(equal alphas) == levy2: f(0.4)                   0.4688956    0.4688956   5.6e-17
+  ok   levy_product(equal alphas) == levy2: D(0)                     1.0000000    1.0000000   3.3e-15
+  ok   Flatte elastic unitarity |S| = 1                              1.0000000    1.0000000   0.0e+00
+  ok   gamow_factor(-eta) = gamow_factor(eta) exp(2 pi eta)          2.2223947    2.2223947   4.4e-16
+[timing] pp       precompute 50 bins:   548.0 ms (n_inner = 48)
+[timing] pXi-     precompute 50 bins:   546.2 ms (n_inner = 48)
+[timing] pLambda  precompute 50 bins:     0.1 ms (n_inner = 48)
+
+76 passed, 0 failed (2.5 s)
