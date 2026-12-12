@@ -15,13 +15,21 @@ for row in csv.DictReader(open(sys.argv[1])):
 labels = {"pp": r"$pp$", "pi+pi+": r"$\pi^+\pi^+$", "LambdaLambda": r"$\Lambda\Lambda$",
           "K0sK0s": r"$K^0_SK^0_S$", "pLambda": r"$p\Lambda$", "pXi-": r"$p\Xi^-$",
           "pi+pi- (Coulomb only)": r"$\pi^+\pi^-$"}
+notes = {"pi+pi- (Coulomb only)": "no strong interaction"}   # small second line under the label
+# label corner per panel, chosen where no curve runs (lower right for LambdaLambda)
+label_bottom = {"LambdaLambda"}
 fig, axes = plt.subplots(2, 4, figsize=(7.0, 3.4), sharex=True)
 for ax, name in zip(axes.flat, labels):
     d = data[name]
     ax.axhline(1.0, color="0.75", lw=0.6)
     ax.plot(d["kstar_MeV"], d["coulomb"], color="0.4", lw=1.0, ls="--", label="Coulomb and QS only")
     ax.plot(d["kstar_MeV"], d["C"], color="C3", lw=1.4, label="full")
-    ax.text(0.95, 0.92, labels[name], transform=ax.transAxes, ha="right", va="top")
+    if name in label_bottom:
+        ax.text(0.95, 0.08, labels[name], transform=ax.transAxes, ha="right", va="bottom")
+    else:
+        ax.text(0.95, 0.92, labels[name], transform=ax.transAxes, ha="right", va="top")
+        if name in notes:
+            ax.text(0.95, 0.78, notes[name], transform=ax.transAxes, ha="right", va="top", fontsize=7.5, color="0.3")
     ax.set_xlim(0, 300)
     ax.tick_params(labelsize=7.5)
 axes.flat[-1].axis("off")

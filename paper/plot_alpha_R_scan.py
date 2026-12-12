@@ -35,7 +35,7 @@ for ax, (scan, title, lab, idx), letter in zip(axes, panels, "ab"):
     ax.text(-0.14, 1.03, letter, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
     ax.text(0.97, 0.95, "$pp$:  $f_0 = 7.82$ fm, $d_0 = 2.77$ fm, " + title, transform=ax.transAxes, ha="right", va="top", fontsize=8, linespacing=1.4)
     ax.legend(loc="lower right", handlelength=2.6, labelspacing=0.3, ncol=2, columnspacing=1.2)
-axes[0].set_ylabel(r"$C_2(k^*)$")
+axes[0].set_ylabel(r"$C(k^*)$")
 fig.tight_layout(pad=0.3, w_pad=1.2)
 fig.savefig(here/"pp_alpha_R_scan.pdf")
 print("saved", fig.get_size_inches())

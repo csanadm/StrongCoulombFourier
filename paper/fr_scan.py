@@ -1,6 +1,6 @@
 """Finite-range validity scan for pp (lambda = 1, f0 = 7.82 fm, d0 = 2.77 fm).
 Exact = library asymptotic C + exact inner correction (singlet Coulomb + nuclear Schroedinger
-solution, r < 12 fm), as in ../fig/make_fig2.py, here for general Levy alpha.
+solution, r < 12 fm), as in finite_range_exact.py, here for general Levy alpha.
 Table 4 of the paper, exact step: run after fr_scan_driver (ll_scan.csv); writes fr_scan.csv.
 Then run fr_table.py. Needs numpy, scipy, mpmath."""
 import csv
@@ -24,7 +24,16 @@ rN = np.concatenate([(a+c)/2 + (c-a)/2*xg for a, c in segs]); wN = np.concatenat
 def D_levy(r, R, a):   # D(r) for f_s(q) = exp(-(qR)^a): (1/2 pi^2 r) int q sin(qr) f_s dq
     if a == 2.0: return (4*np.pi*R**2)**-1.5*np.exp(-r**2/(4*R**2))
     if a == 1.0: return R/(np.pi**2*(r**2+R**2)**2)
-    return quad(lambda q: q*np.exp(-(q*R)**a), 0, np.inf, weight="sin", wvar=r, limlst=200)[0]/(2*np.pi**2*r)
+    # In t = qR the integrand t exp(-t^a) sin(x t), x = r/R, is negligible beyond t_max.
+    # A plain adaptive rule is used while sin(x t) oscillates little on [0, t_max]; QUADPACK's
+    # infinite-range sine rule (weight="sin" on [0, inf)) must not be used there, since its first
+    # cycle, of length pi/x, then misses the support of the integrand and returns ~0 at small r.
+    x = r/R; tmax = max(35.0, 40.0**(1.0/a))
+    if x*tmax < 50.0:
+        val = quad(lambda t: t*np.exp(-t**a)*np.sin(x*t), 0, tmax, epsabs=1e-14, epsrel=1e-10, limit=400)[0]
+    else:
+        val = quad(lambda t: t*np.exp(-t**a), 0, tmax, weight="sin", wvar=x, epsabs=1e-14, epsrel=1e-10, limit=400)[0]
+    return val/(2*np.pi**2*r*R**2)
 
 def w_exact(V, k, r, rm=12.0, dr=0.5):
     rhs = lambda x, y: [y[1], (C2M*V(x) + 2/(aB*x) - k**2)*y[0]]

@@ -77,11 +77,11 @@ for ax, (s, title), letter in zip(axes, panels, "abc"):
     ax.plot(k, d[:, 3], color=BLUE, lw=1.5, label="exact, potential (i)")
     ax.plot(k, d[:, 4], color=BLUE, lw=1.2, ls=(0, (4, 2)), label="exact, potential (ii)")
     ax.plot(k, d[:, 1], color=ORANGE, lw=1.5, label="with finite-range term")
-    ax.plot(k, d[:, 2], color=GREY, lw=1.1, ls=(0, (1, 1.5)), label="Coulomb + FD only")
+    ax.plot(k, d[:, 2], color=GREY, lw=1.1, ls=(0, (1, 1.5)), label="Coulomb and QS only")
     ax.set_xlim(0, 122); ax.set_ylim(0, None); ax.margins(y=0.04)
     ax.set_title(title, loc="left", pad=4); ax.set_xlabel(r"$k^*$ [MeV/$c$]")
     ax.text(-0.2, 1.03, letter, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
-axes[0].set_ylabel(r"$C_2(k^*)$")
+axes[0].set_ylabel(r"$C(k^*)$")
 fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0, 1, 0.88))
 fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=4, handlelength=2.2,
            columnspacing=1.4, frameon=False, bbox_to_anchor=(0.5, 1.0))
