@@ -1,7 +1,8 @@
 """Fig. 1 of the paper (general_curves.pdf). From the repository root:
     make general_pairs && ./general_pairs          # writes general_curves.csv
-    python3 paper/plot_general_pairs.py general_curves.csv general_curves.pdf general_curves.png
-Needs matplotlib."""
+    python3 paper/plot_general_pairs.py general_curves.csv general_curves.pdf
+writes general_curves.pdf and general_curves.png (300 dpi, for talks and the web); a third
+argument gives a different PNG name. Needs matplotlib."""
 import csv, sys
 from collections import defaultdict
 import matplotlib
@@ -41,4 +42,7 @@ axes[0, 3].set_xlabel(r"$k^*$ [MeV/$c$]"); axes[0, 3].xaxis.set_tick_params(labe
 for ax in axes[:, 0]:
     ax.set_ylabel(r"$C(k^*)$")
 fig.tight_layout(pad=0.3, w_pad=0.4, h_pad=0.4)
-fig.savefig(sys.argv[2]); fig.savefig(sys.argv[3], dpi=150)
+from pathlib import Path
+out_pdf = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("general_curves.pdf")
+out_png = Path(sys.argv[3]) if len(sys.argv) > 3 else out_pdf.with_suffix(".png")
+fig.savefig(out_pdf); fig.savefig(out_png, dpi=300)

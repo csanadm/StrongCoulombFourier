@@ -8,14 +8,14 @@ All calculations use the library in `../include` and `../src`. The CSV files her
 
 | Paper item | Steps (run in `paper/` unless noted) | Outputs |
 |---|---|---|
-| Fig. 1, one curve per pair class | from the repository root: `make general_pairs && ./general_pairs`, then `python3 paper/plot_general_pairs.py general_curves.csv general_curves.pdf general_curves.png` | `general_curves.csv`, `general_curves.pdf` |
-| Fig. 2, pp vs Lévy α and R | `alpha_R_scan_driver.cpp`, then `python3 plot_alpha_R_scan.py` | `alpha_scan.csv`, `pp_alpha_R_scan.pdf` |
-| Fig. 3, finite-range term vs exact solution | `finite_range_driver.cpp`, then `python3 finite_range_exact.py` | `pp_exact_vs_LL.csv`, `pp_exact_vs_LL.pdf` |
+| Fig. 1, one curve per pair class | from the repository root: `make general_pairs && ./general_pairs`, then `python3 paper/plot_general_pairs.py general_curves.csv general_curves.pdf` | `general_curves.csv`, `general_curves.pdf`, `.png` |
+| Fig. 2, pp vs Lévy α and R | `alpha_R_scan_driver.cpp`, then `python3 plot_alpha_R_scan.py` | `alpha_scan.csv`, `pp_alpha_R_scan.pdf`, `.png` |
+| Fig. 3, finite-range term vs exact solution | `finite_range_driver.cpp`, then `python3 finite_range_exact.py` | `pp_exact_vs_LL.csv`, `pp_exact_vs_LL.pdf`, `.png` |
 | Table 3, same comparison at selected points | the Gaussian and $R=2$ fm Cauchy rows are in `pp_exact_vs_LL.csv`, the other two in `fr_scan.csv` (the finite-range term itself is the `effrange` column of the drivers' `ll_*.csv`) | |
 | Table 4, validity limits of the finite-range term | `fr_scan_driver.cpp`, then `python3 fr_scan.py`, then `python3 fr_table.py` | `fr_scan.csv`, `fr_table.csv`, `fr_limits.csv` |
 | Table 2, Fourier space vs coordinate space | from the repository root: `make check` (runs `tests/test_general.cpp`) | `validation_test_output.txt` |
 
-Each `.cpp` file gives its build command in its first lines. For example:
+Every figure is written as a PDF (used in the paper) and a 300-dpi PNG (for talks and the web); neither is kept in the repository. Each `.cpp` file gives its build command in its first lines. For example:
 
 ```
 g++ -O2 -std=c++17 -I../include alpha_R_scan_driver.cpp ../src/fsi_calc.cpp -o alpha_R_scan_driver

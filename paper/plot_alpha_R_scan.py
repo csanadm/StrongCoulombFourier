@@ -1,6 +1,6 @@
 """pp correlation function (k* mesh 0.5 MeV/c, common C range 0.5-1.5) vs Levy alpha (fixed R) and vs R (fixed alpha), Eq. (7) with the finite-range term.
 Fig. 2 of the paper. Run alpha_R_scan_driver first (writes alpha_scan.csv), then
-    python3 plot_alpha_R_scan.py       # needs numpy, matplotlib; writes pp_alpha_R_scan.pdf
+    python3 plot_alpha_R_scan.py       # needs numpy, matplotlib; writes pp_alpha_R_scan.pdf and .png
 All (alpha, R) lie above the 5% finite-range limits of the paper's Table 4."""
 import csv
 from collections import defaultdict
@@ -38,4 +38,5 @@ for ax, (scan, title, lab, idx), letter in zip(axes, panels, "ab"):
 axes[0].set_ylabel(r"$C(k^*)$")
 fig.tight_layout(pad=0.3, w_pad=1.2)
 fig.savefig(here/"pp_alpha_R_scan.pdf")
+fig.savefig(here/"pp_alpha_R_scan.png", dpi=300)   # for talks and the web
 print("saved", fig.get_size_inches())

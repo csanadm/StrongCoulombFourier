@@ -3,7 +3,7 @@ vs the exact wave function for nuclear potentials (i) and (ii).
 
 Run finite_range_driver first (writes ll_curves.csv), then
     python3 finite_range_exact.py     # needs numpy, scipy, mpmath, matplotlib
-which writes pp_exact_vs_LL.csv and pp_exact_vs_LL.pdf.
+which writes pp_exact_vs_LL.csv, pp_exact_vs_LL.pdf and pp_exact_vs_LL.png.
 Exact curves = library asymptotic C + exact inner correction from the singlet Coulomb + nuclear
 Schroedinger solution for r < 12 fm.
 """
@@ -86,3 +86,4 @@ fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0, 1, 0.88))
 fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=4, handlelength=2.2,
            columnspacing=1.4, frameon=False, bbox_to_anchor=(0.5, 1.0))
 fig.savefig(here/"pp_exact_vs_LL.pdf")
+fig.savefig(here/"pp_exact_vs_LL.png", dpi=300)   # for talks and the web
