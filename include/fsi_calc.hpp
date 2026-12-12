@@ -259,9 +259,9 @@ constexpr int DEFAULT_INNER_NODES = 48;
 
 class FsiCalculator {
 public:
-    // n_nodes: Gauss-Legendre nodes of the outer x-integrals (40 recommended)
+    // n_nodes: Gauss-Legendre nodes of the outer x-integrals (default 48, the value validated in tests/test_general.cpp)
     // n_inner: nodes of the nested I3 integrals; 0 = default (Mapped: 48; Legacy: 32, or 96 if attractive)
-    explicit FsiCalculator(PairSpec pair, int n_nodes = 40, int n_inner = 0, InnerRule rule = InnerRule::Mapped);
+    explicit FsiCalculator(PairSpec pair, int n_nodes = 48, int n_inner = 0, InnerRule rule = InnerRule::Mapped);
 
     const PairSpec& pair() const { return pair_; }
     void set_amplitude(const std::string& channel_name, const Amplitude& amp);

@@ -10,7 +10,7 @@
 //   data          text file with three columns: x  C(x)  err
 //   x_axis        kstar  (x = k* in MeV/c)   or   qinv  (x = q_inv = 2 k* in GeV/c)
 //   fit_min, fit_max   fit range in x units
-//   n_nodes       quadrature nodes (default 40)
+//   n_nodes       quadrature nodes (default 48)
 //   finite_range  1/0: Lednicky-Lyuboshitz d0 term (valid only for R >~ 2 fm and alpha >~ 1.4)
 //   output        prefix of the output files (default: fit_<pair>)
 //   Parameters:   <name> = start [step] [min max] [fixed]
@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
         const std::string pair_name = key("pair", "pp");
         const bool qinv = (key("x_axis", "kstar") == "qinv");
         const double xmin = std::stod(key("fit_min", "0")), xmax = std::stod(key("fit_max", "1e9"));
-        const int n_nodes = std::stoi(key("n_nodes", "40"));
+        const int n_nodes = std::stoi(key("n_nodes", "48"));
         const bool finite_range = std::stoi(key("finite_range", "1")) != 0;
         const std::string out = key("output", "fit_" + pair_name);
 

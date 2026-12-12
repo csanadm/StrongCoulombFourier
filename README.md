@@ -39,7 +39,7 @@ The formalism combines and extends:
 - D. Kincses, M. Nagy, M. Csanád, *Phys. Rev. C* **102**, 064912 (2020), arXiv:1912.01381
 - M. Nagy, A. Purzsa, M. Csanád, D. Kincses, *Eur. Phys. J. C* **83**, 1015 (2023), arXiv:2308.10745
 - M. Nagy, M. Csanád, D. Kincses, *Eur. Phys. J. C* **86**, 560 (2026), arXiv:2601.19626
-- F. Fejes, M. Nagy, D. Kincses, M. Csanád, arXiv:XXXX.XXXXX (this code)
+- M. Nagy, F. Fejes, D. Kincses, M. Csanád, arXiv:XXXX.XXXXX (this code)
 
 ## Example correlation functions
 
@@ -60,7 +60,7 @@ The formalism combines and extends:
 
 ## Validity and caveats
 
-- **Precision.** In all tested cases ($k^{\ast} \ge 5$ MeV/$c$) the correlation function agrees with the coordinate-space reference to within $2\times10^{-4}$. Below about 3 MeV/$c$ the default 40 quadrature nodes are not enough: exclude those bins or raise `n_nodes`.
+- **Precision.** In all tested cases ($k^{\ast} \ge 5$ MeV/$c$) the correlation function agrees with the coordinate-space reference to within $2\times10^{-4}$. This uses the default of 48 quadrature nodes (`n_nodes`); with 40 nodes the largest difference is $5\times10^{-4}$. Below about 3 MeV/$c$ check convergence by raising `n_nodes`, or exclude those bins.
 - **I3 kernel quadrature.** The new calculator uses an endpoint-clustered inner rule (`InnerRule::Mapped`, 48 nodes). The original rule (`InnerRule::Legacy`, 32 nodes) converges slowly: its relative error in the $|f_c|^2$ term is a few $\times10^{-4}$ for pp, and up to $10^{-3}$ for attractive Coulomb. The `ppfsi` compatibility API keeps the legacy rule, so its results stay identical to the original pp code.
 - **Finite-range ($d_0$) term.** It uses the pair density at the origin, $D(\mathbf 0)$. Compared with exact Schrödinger solutions for pp, the error of the strong-interaction part of $C$ at its peak stays below 5% (10%) if the Lévy scale $R$ is at least
 
@@ -209,7 +209,7 @@ Install with `pip install .` (needs pybind11). See `examples/fit_iminuit.py` for
 
 ## Performance
 
-On one CPU core, with 50 bins and 40 nodes: precomputation takes about 0.6 s for charged pairs and under 1 ms for neutral pairs, and a full curve takes about 0.1 ms (pp 0.09 ms, $p\Xi^-$ with four channels 0.11 ms).
+On one CPU core of a laptop (Intel i7-1255U), with 50 bins and the default 48 nodes: precomputation takes about 0.85 s for charged pairs and under 1 ms for neutral pairs, and a full curve takes about 0.1 ms (pp 0.12 ms, $p\Xi^-$ with four channels 0.11 ms).
 
 ## Citation
 
