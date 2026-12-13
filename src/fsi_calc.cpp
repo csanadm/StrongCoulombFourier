@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <utility>
 
@@ -102,6 +103,99 @@ double W3_kernel(double eta, double xi, double gamma_1mieta_sq,
         tot += wo[i] * (0.5 * PI) * s * s * h_tilde(eta, p, xu, wu);
     }
     return (4.0 / (PI * gamma_1mieta_sq)) * tot;
+}
+
+// Q_eta(p) of the Nicholson-type representation F0^2 + G0^2 = 2 rho int_0^inf dp e^{-2 rho p} Q_eta(p)
+// (Brune, Hale, Paris, Phys. Rev. C 97, 024603 (2018), Eq. (16) with l = 0):
+//   Q_eta(p) = exp(2 eta atan p) 2F1(-i eta, i eta; 1; z),  z = p^2 / (1 + p^2),
+// which is real. 2F1 is summed directly (positive terms) for z <= z_switch, and above it from the
+// connection formula at z = 1 (DLMF 15.8.10 with m = 1, all terms real):
+//   2F1 = (1/|Gamma(1+i eta)|^2) [1 + eta^2 w sum_k c_k w^k (ln w + beta_k)],  w = 1 - z,
+//   c_k = prod_{j<=k} (j^2 + eta^2) / (k! (k+1)!),  beta_k = -psi(k+1) - psi(k+2) + 2 Re psi(k+1+i eta).
+// For large |eta| that formula cancels unless w is small, so z_switch moves towards 1 there.
+class QEta {
+public:
+    explicit QEta(double eta) : eta_(eta), eta2_(eta * eta) {
+        const double a = PI * std::abs(eta);
+        inv_g2_ = (a < 1e-12) ? 1.0 : std::sinh(a) / a;
+        beta_.resize(kMaxConn);
+        double b = 2.0 * 0.57721566490153286 - 1.0 + 2.0 * cdigamma(cplx(1.0, eta)).real();
+        beta_[0] = b;
+        for (int k = 1; k < kMaxConn; ++k) {
+            b += -1.0 / k - 1.0 / (k + 1.0) + 2.0 * k / (double(k) * k + eta2_);
+            beta_[k] = b;
+        }
+        // largest w = 1 - z (halving from 1/2) at which the connection formula loses < 3 digits
+        double w = 0.5;
+        while (w > 1.0 / 1024.0 && conn_condition(w) > 1e3) w *= 0.5;
+        z_switch_ = 1.0 - w;
+    }
+    double operator()(double p) const {
+        const double p2 = p * p;
+        const double w = 1.0 / (1.0 + p2);
+        const double z = p2 * w;
+        const double F = (z <= z_switch_) ? F_direct(z) : F_conn(w, nullptr);
+        return std::exp(2.0 * eta_ * std::atan(p)) * F;
+    }
+private:
+    static constexpr int kMaxConn = 400;
+    double eta_, eta2_, inv_g2_, z_switch_;
+    std::vector<double> beta_;
+
+    double F_direct(double z) const {
+        double s = 1.0, d = 1.0;
+        for (int n = 0; n < 200000; ++n) {
+            const double ratio = (double(n) * n + eta2_) / ((n + 1.0) * (n + 1.0)) * z;
+            d *= ratio;
+            s += d;
+            if (ratio < 1.0 && d < 1e-17 * s) break;
+        }
+        return s;
+    }
+    // abs_sum (optional) receives eta^2 w sum_k |term_k|, for the condition estimate
+    double F_conn(double w, double* abs_sum) const {
+        const double lw = std::log(w);
+        double S = 0.0, A = 0.0, cw = 1.0;
+        for (int k = 0; k < kMaxConn; ++k) {
+            const double term = cw * (lw + beta_[k]);
+            S += term;
+            A += std::abs(term);
+            const double ratio = ((k + 1.0) * (k + 1.0) + eta2_) / ((k + 1.0) * (k + 2.0)) * w;
+            if (ratio < 1.0 && std::abs(term) < 1e-17 * std::abs(S)) break;
+            cw *= ratio;
+        }
+        if (abs_sum) *abs_sum = eta2_ * w * A;
+        return inv_g2_ * (1.0 + eta2_ * w * S);
+    }
+    double conn_condition(double w) const {
+        double A = 0.0;
+        const double F = F_conn(w, &A);
+        return A / std::abs(F / inv_g2_);
+    }
+};
+
+// W3(eta, xi) = (2 e^{-pi eta} xi / pi) int_0^inf dp Q_eta(p) / (p^2 + xi^2), equivalent to W3_kernel
+// (detailed derivation, Proposition "Single-integral form of W3"). Three Gauss-Legendre pieces resolve
+// both scales, p ~ xi of the weight and p ~ 1/(1+|eta|) ... 1+|eta| of Q_eta:
+//   [0, pA] in p, [pA, pB] in ln p, [pB, inf) in u = pB / p,  pA = min(xi,1)/(1+|eta|), pB = max(xi,1)(1+|eta|).
+double W3_single(const QEta& Q, double eta, double xi,
+                 const std::vector<double>& xs, const std::vector<double>& ws) {
+    const double s = 1.0 + std::abs(eta);
+    const double pA = std::min(xi, 1.0) / s;
+    const double pB = std::max(xi, 1.0) * s;
+    const double xi2 = xi * xi;
+    const double tA = std::log(pA);
+    const double L = std::log(pB) - tA;
+    double tot = 0.0;
+    for (std::size_t i = 0; i < xs.size(); ++i) {
+        const double pa = pA * xs[i];
+        tot += ws[i] * pA * Q(pa) / (pa * pa + xi2);
+        const double pb = std::exp(tA + L * xs[i]);
+        tot += ws[i] * L * Q(pb) * pb / (pb * pb + xi2);
+        const double u = xs[i];
+        tot += ws[i] * Q(pB / u) * pB / (pB * pB + xi2 * u * u);
+    }
+    return (2.0 / PI) * std::exp(-PI * eta) * xi * tot;
 }
 
 // Gauss-Legendre on [0,1] mapped by u = t^3 (10 - 15 t + 6 t^2), which clusters nodes at both
@@ -666,6 +760,8 @@ FsiCalculator::FsiCalculator(PairSpec pair, int n_nodes, int n_inner, InnerRule 
         n_inner_ = n_inner;
     } else if (rule_ == InnerRule::Legacy) {
         n_inner_ = (inv_aB_ < 0.0) ? 96 : 32;
+    } else if (rule_ == InnerRule::Single) {
+        n_inner_ = DEFAULT_SINGLE_NODES;
     } else {
         n_inner_ = DEFAULT_INNER_NODES;
     }
@@ -715,6 +811,8 @@ KernelBin FsiCalculator::build_bin(double k_MeV) const {
     const double g2 = std::norm(b.Gamma_1mieta);
     const double exp_pi_eta = std::exp(PI * b.eta);
     const cplx i_over_pi_g = cplx(0.0, 1.0) / (PI * b.Gamma_1mieta);
+    std::unique_ptr<QEta> Qeta;
+    if (!neutral && rule_ == InnerRule::Single) Qeta = std::make_unique<QEta>(b.eta);
 
     for (int j = 0; j < n; ++j) {
         const double x = gl_x_[j];
@@ -739,9 +837,14 @@ KernelBin FsiCalculator::build_bin(double k_MeV) const {
                 b.K2_high[j] = -(2.0 / PI) * w * s_log / (1.0 - x);
             }
 
-            // K3 from Laplace-space W3(eta, xi)
-            b.K3_low[j]  = w * x * W3_kernel(b.eta, x, g2, in_x_, in_w_, inu_x_, inu_w_);
-            b.K3_high[j] = w * inv_x3 * W3_kernel(b.eta, inv_x, g2, in_x_, in_w_, inu_x_, inu_w_);
+            // K3 from W3(eta, xi): single integral over Q_eta (default) or the nested h_tilde form
+            if (rule_ == InnerRule::Single) {
+                b.K3_low[j]  = w * x * W3_single(*Qeta, b.eta, x, in_x_, in_w_);
+                b.K3_high[j] = w * inv_x3 * W3_single(*Qeta, b.eta, inv_x, in_x_, in_w_);
+            } else {
+                b.K3_low[j]  = w * x * W3_kernel(b.eta, x, g2, in_x_, in_w_, inu_x_, inu_w_);
+                b.K3_high[j] = w * inv_x3 * W3_kernel(b.eta, inv_x, g2, in_x_, in_w_, inu_x_, inu_w_);
+            }
 
             // K4 from contour-rotated W4(eta, xi) = L_rot(-xi) - L_rot(+xi)
             b.K4_low[j]  = i_over_pi_g * w * x * (L_rot(b.eta, -x) - L_rot(b.eta, x));

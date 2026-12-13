@@ -251,17 +251,21 @@ struct Components {
 };
 
 // ---------------------------------------------------------------- calculator
-// Quadrature of the nested integrals inside the I3 kernel W3(eta, xi):
-//   Mapped (default): endpoint-clustered rule for the inner integral; ~1e-6 relative at 64 nodes
-//   Legacy: plain Gauss-Legendre as in the original pp code (~1e-4 relative error in the |f_c|^2 term at 32 nodes)
-enum class InnerRule { Mapped, Legacy };
-constexpr int DEFAULT_INNER_NODES = 48;
+// Evaluation of the I3 kernel W3(eta, xi):
+//   Single (default): single integral over Q_eta of the Nicholson-type representation of F0^2 + G0^2,
+//     three Gauss-Legendre pieces of n_inner nodes each; better than 2e-8 relative for |eta| <= 14 at 32 nodes
+//   Mapped: nested h_tilde form, endpoint-clustered rule for the inner integral; ~1e-6 relative at 48-64 nodes
+//   Legacy: nested form with plain Gauss-Legendre as in the original pp code (~1e-4 relative error in the
+//     |f_c|^2 term at 32 nodes); used by the ppfsi compatibility API
+enum class InnerRule { Single, Mapped, Legacy };
+constexpr int DEFAULT_INNER_NODES = 48;   // Mapped
+constexpr int DEFAULT_SINGLE_NODES = 32;  // Single, per piece
 
 class FsiCalculator {
 public:
     // n_nodes: Gauss-Legendre nodes of the outer x-integrals (default 48, the value validated in tests/test_general.cpp)
-    // n_inner: nodes of the nested I3 integrals; 0 = default (Mapped: 48; Legacy: 32, or 96 if attractive)
-    explicit FsiCalculator(PairSpec pair, int n_nodes = 48, int n_inner = 0, InnerRule rule = InnerRule::Mapped);
+    // n_inner: nodes of the W3 integrals; 0 = default (Single: 32 per piece; Mapped: 48; Legacy: 32, or 96 if attractive)
+    explicit FsiCalculator(PairSpec pair, int n_nodes = 48, int n_inner = 0, InnerRule rule = InnerRule::Single);
 
     const PairSpec& pair() const { return pair_; }
     void set_amplitude(const std::string& channel_name, const Amplitude& amp);
@@ -311,7 +315,7 @@ private:
     bool finite_range_ = true;
     std::vector<double> gl_x_, gl_w_;
     InnerRule rule_;
-    std::vector<double> in_x_, in_w_;    // outer theta rule of W3
+    std::vector<double> in_x_, in_w_;    // Gauss-Legendre rule of W3 (Single: each piece; nested: outer theta rule)
     std::vector<double> inu_x_, inu_w_;  // inner u rule of h_tilde
     std::vector<KernelBin> bins_;
 };

@@ -61,7 +61,7 @@ The formalism combines and extends:
 ## Validity and caveats
 
 - **Precision.** In all tested cases ($k^{\ast} \ge 5$ MeV/$c$) the correlation function agrees with the coordinate-space reference to within $2\times10^{-4}$. This uses the default of 48 quadrature nodes (`n_nodes`); with 40 nodes the largest difference is $5\times10^{-4}$. Below about 3 MeV/$c$ check convergence by raising `n_nodes`, or exclude those bins. The tests use $\alpha \ge 1$. For $\alpha < 1$ the source transform decays slowly and 48 nodes can be too few at small $k^{\ast}R$: for $\alpha = 0.5$, $R = 1.5$ fm and $k^{\ast} = 5$ MeV/$c$ the neutral $I_3$ term is 2.9% too low. With 128 nodes this term is within 0.3% for $\alpha \ge 0.5$ and $k^{\ast} \ge 2$ MeV/$c$; for $\alpha < 1$ check convergence by doubling `n_nodes`.
-- **I3 kernel quadrature.** The new calculator uses an endpoint-clustered inner rule (`InnerRule::Mapped`, 48 nodes). The original rule (`InnerRule::Legacy`, 32 nodes) converges slowly: its relative error in the $|f_c|^2$ term is a few $\times10^{-4}$ for pp, and up to $10^{-3}$ for attractive Coulomb. The `ppfsi` compatibility API keeps the legacy rule, so its results stay identical to the original pp code.
+- **I3 kernel.** By default (`InnerRule::Single`) the kernel is the single integral $W_3(\eta,\xi)=\frac{2e^{-\pi\eta}}{\pi}\int_0^{\pi/2}Q_\eta(\xi\tan\theta)\,d\theta$, with $Q_\eta(p)=e^{2\eta\arctan p}\,{}_2F_1\big(-i\eta,i\eta;1;\frac{p^2}{1+p^2}\big)$ from the Laplace representation of $F_0^2+G_0^2$ of Brune, Hale and Paris, Phys. Rev. C 97, 024603 (2018). Three 32-node Gauss–Legendre pieces give a relative error below $2\times10^{-8}$ for $|\eta|\le14$. The previous nested form is still available: `InnerRule::Mapped` (48 nodes) is accurate to about $10^{-6}$ for $|\eta|\lesssim1$ but degrades at large $|\eta|$, i.e. at $k^\ast$ of a few MeV/$c$ and below (for $p\Xi^-$ it is off by $10^{-3}$ in $C$ at 1 MeV/$c$ and fails at 0.5 MeV/$c$); `InnerRule::Legacy` (32 nodes) has a relative error of a few $\times10^{-4}$ in the $|f_c|^2$ term for pp, and up to $10^{-3}$ for attractive Coulomb. The `ppfsi` compatibility API keeps the legacy rule, so its results stay identical to the original pp code.
 - **Finite-range ($d_0$) term.** It uses the pair density at the origin, $D(\mathbf 0)$. Compared with exact Schrödinger solutions for pp, the error of the strong-interaction part of $C$ at its peak stays below 5% (10%) if the Lévy scale $R$ is at least
 
   | $\alpha$ | 1.0 | 1.2 | 1.4 | 1.6 | 1.8 | 2.0 |
@@ -215,7 +215,7 @@ Install with `pip install .` (needs pybind11). See `examples/fit_iminuit.py` for
 
 ## Performance
 
-On one CPU core of a laptop (Intel i7-1255U), with 50 bins and the default 48 nodes: precomputation takes about 0.85 s for charged pairs and under 1 ms for neutral pairs, and a full curve takes about 0.1 ms (pp 0.12 ms, $p\Xi^-$ with four channels 0.11 ms).
+On one CPU core of a laptop (Intel i7-1255U), with 50 bins and the default 48 nodes: precomputation takes about 0.4 s for charged pairs and under 1 ms for neutral pairs, and a full curve takes about 0.1 ms (pp 0.12 ms, $p\Xi^-$ with four channels 0.11 ms).
 
 ## Citation
 

@@ -214,6 +214,23 @@ int main() {
               gamow_factor(0.3) * std::exp(2 * rref::PI * 0.3), 1e-13);
     }
 
+    {
+        // W3 kernel: single integral over Q_eta (default) vs the nested h_tilde form and vs more nodes.
+        // At k* = 20 MeV/c the nested Mapped rule is accurate to ~1e-7; at k* = 1 MeV/c (pXi-, eta = -4.0)
+        // only the single integral is reliable, so it is compared with itself at 64 nodes per piece.
+        const Source src = Source::levy(1.3, 1.6);
+        FsiCalculator cs(PairSpec::preset("pp"));
+        FsiCalculator cm(PairSpec::preset("pp"), 48, 0, InnerRule::Mapped);
+        cs.set_kstar_bins({20.0});
+        cm.set_kstar_bins({20.0});
+        check("I3, pp, k* = 20: Single / Mapped", cs.integrals(0, src).I3 / cm.integrals(0, src).I3, 1.0, 1e-6);
+        FsiCalculator c32(PairSpec::preset("pXi-"));
+        FsiCalculator c64(PairSpec::preset("pXi-"), 48, 64, InnerRule::Single);
+        c32.set_kstar_bins({1.0});
+        c64.set_kstar_bins({1.0});
+        check("I3, pXi-, k* = 1: Single 32 / Single 64 nodes", c32.integrals(0, src).I3 / c64.integrals(0, src).I3, 1.0, 1e-9);
+    }
+
     // ------------------------------------------------------------ timing
     {
         std::vector<double> kb;

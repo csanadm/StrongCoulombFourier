@@ -109,11 +109,11 @@ PYBIND11_MODULE(strongcoulomb, m) {
                    ", strong2=" + std::to_string(c.strong2) + ", effrange=" + std::to_string(c.effrange) + ")";
         });
 
-    py::enum_<InnerRule>(m, "InnerRule").value("Mapped", InnerRule::Mapped).value("Legacy", InnerRule::Legacy);
+    py::enum_<InnerRule>(m, "InnerRule").value("Single", InnerRule::Single).value("Mapped", InnerRule::Mapped).value("Legacy", InnerRule::Legacy);
 
     py::class_<FsiCalculator>(m, "FsiCalculator")
         .def(py::init<PairSpec, int, int, InnerRule>(), py::arg("pair"), py::arg("n_nodes") = 48,
-             py::arg("n_inner") = 0, py::arg("rule") = InnerRule::Mapped)
+             py::arg("n_inner") = 0, py::arg("rule") = InnerRule::Single)
         .def_property_readonly("pair", &FsiCalculator::pair)
         .def("set_amplitude", &FsiCalculator::set_amplitude, py::arg("channel"), py::arg("amp"))
         .def_property("finite_range", &FsiCalculator::finite_range, &FsiCalculator::set_finite_range)
