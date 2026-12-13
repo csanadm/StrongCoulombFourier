@@ -518,7 +518,16 @@ PairSpec PairSpec::preset(const std::string& n) {
     if (n == "pi+pi+") return identical_pair(pi_plus(), none, n);
     if (n == "K+K+") return identical_pair(k_plus(), none, n);
     if (n == "LambdaLambda") return identical_pair(lambda(), none, n);
-    if (n == "K0sK0s") return identical_pair(k0s(), none, n);
+    if (n == "K0sK0s") {
+        // K0s K0s pairs come from K0 K0bar (strong s-wave interaction via f0(980), a0(980)) and from
+        // K0 K0 or K0bar K0bar (no resonant interaction). For symmetric K0/K0bar production half of the
+        // pairs are K0 K0bar (Lednicky-Lyuboshitz; ALICE). Both parts are Bose symmetric, so eps = 1.
+        // For a physical amplitude, use (f_f0 + f_a0)/2 in the "s-wave" channel.
+        PairSpec ps = identical_pair(k0s(), none, n);
+        ps.channels = {{"s-wave", 0.5, +1, none}, {"K0K0", 0.5, +1, none}};
+        ps.validate();
+        return ps;
+    }
     if (n == "pi0pi0") {
         PairSpec ps = identical_pair(pi0(), none, n);
         ps.channels = {{"I=0", 1.0 / 3.0, +1, none}, {"I=2", 2.0 / 3.0, +1, none}};
@@ -531,8 +540,13 @@ PairSpec PairSpec::preset(const std::string& n) {
                                  {{"I0S0", 0.125, 0, none}, {"I0S1", 0.375, 0, none},
                                   {"I1S0", 0.125, 0, none}, {"I1S1", 0.375, 0, none}}, n);
     if (n == "pi+pi-")
+        // Pions are treated as identical isovector bosons, so the s-wave of a pi+pi- pair belongs to the
+        // symmetrised charge state (|+-> + |-+>)/sqrt2, with I = 0 and I = 2 weights 2/3 and 1/3; the
+        // I = 1 part is odd in r and has no s-wave. The elastic s-wave amplitude is (2 f_0 + f_2)/3
+        // (Lednicky, nucl-th/0501065, Eq. (136)). The weights 1/3, 1/2, 1/6 of the ordered state |+->
+        // would halve the strong part.
         return nonidentical_pair(pi_plus(), pi_minus(),
-                                 {{"I=0", 1.0 / 3.0, 0, none}, {"I=1", 0.5, 0, none}, {"I=2", 1.0 / 6.0, 0, none}}, n);
+                                 {{"I=0", 2.0 / 3.0, 0, none}, {"I=2", 1.0 / 3.0, 0, none}}, n);
     if (n == "pK-") return nonidentical_pair(proton(), k_minus(), {{"I=0", 0.5, 0, none}, {"I=1", 0.5, 0, none}}, n);
     if (n == "pK+") return nonidentical_pair(proton(), k_plus(), {{"I=1", 1.0, 0, none}}, n);
 
@@ -573,9 +587,18 @@ double levy_fs(double q_fminv, double R, double alpha, double beta_T) {
 }
 
 double density_at_origin(const std::function<double(double)>& fs) {
-    // find an upper limit where q^3 f(q) is negligible
+    // Find an upper limit beyond which q^3 f(q) is negligible. An oscillating f_s (e.g. an offset
+    // source, f_s = f_0(q) j0(q d)) can vanish at an isolated q, so the test samples the whole
+    // interval [qmax, 2 qmax] rather than a single point.
+    auto tail_small = [&fs](double q0) {
+        for (int j = 0; j <= 32; ++j) {
+            const double q = q0 * (1.0 + j / 32.0);
+            if (std::abs(fs(q)) * q * q * q > 1e-13) return false;
+        }
+        return true;
+    };
     double qmax = 0.5;
-    while (qmax < 1e5 && std::abs(fs(qmax)) * qmax * qmax * qmax > 1e-13) qmax *= 1.5;
+    while (qmax < 1e5 && !tail_small(qmax)) qmax *= 1.5;
     const auto& gl = static_gl();
     const int nseg = 400;
     // map q = qmax * t^2 to resolve small q and cusps at the origin

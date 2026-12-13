@@ -184,6 +184,19 @@ int main() {
             std::snprintf(buf, sizeof buf, "numerical D(0) vs analytic, alpha = %.1f", a);
             check(buf, s.density_at_origin() / levy_D0(1.7, a), 1.0, 1e-6);
         }
+        // offset Gaussian source, f_s = exp(-(qR)^2) j0(q d): D(0) = (4 pi R^2)^(-3/2) exp(-d^2/(4R^2)).
+        // For R = 1 fm, d = 2 pi fm, f_s vanishes at q = 0.5 fm^-1, where a single-point cut-off test would stop.
+        for (const auto& Rd : {std::pair<double, double>{1.0, 2.0 * rref::PI}, std::pair<double, double>{1.5, 2.0}}) {
+            const double R = Rd.first, d = Rd.second;
+            const Source s = Source::general([R, d](double q) {
+                const double x = q * d;
+                return std::exp(-q * q * R * R) * (x < 1e-8 ? 1.0 : std::sin(x) / x);
+            });
+            const double exact = std::pow(4.0 * rref::PI * R * R, -1.5) * std::exp(-d * d / (4.0 * R * R));
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "numerical D(0), offset Gaussian, R = %.1f, d = %.2f", R, d);
+            check(buf, s.density_at_origin() / exact, 1.0, 1e-6);
+        }
         const Source s2 = Source::levy2(2.0, 2.0, 1.3);
         check("levy2(R, R) == levy(R)", s2.R, 2.0, 1e-14);
         const Source sp = Source::levy_product(1.5, 1.3, 2.5, 1.3);

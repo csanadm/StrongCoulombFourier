@@ -33,7 +33,8 @@ int main() {
         p.set_amplitude("singlet", Amplitude::effective_range(0.8, 3.0));
         entries.push_back({"LambdaLambda", p, Source::levy(1.3, 1.6), false});
     }
-    // identical neutral bosons with a Flatte resonance amplitude (f0(980)-like, illustrative couplings)
+    // identical neutral bosons with a Flatte resonance amplitude (f0(980)-like, illustrative couplings);
+    // the preset gives the strong s-wave to the K0 K0bar half of the pairs (weight 1/2)
     {
         auto p = PairSpec::preset("K0sK0s");
         p.set_amplitude("s-wave", Amplitude::flatte(980.0, 400.0, 200.0, M_PION, M_PION));

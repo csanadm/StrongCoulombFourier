@@ -20,12 +20,12 @@
   ok   k* =  80.0 MeV/c (eta = +0.0000)                              0.9963557    0.9963891   3.3e-05
   ok   k* = 150.0 MeV/c (eta = +0.0000)                              1.0200499    1.0200538   3.9e-06
 [r-space] K0sK0s (identical neutral bosons), Flatte  (a_B = inf fm, Gauss R = 1.50 fm, n_inner = 48)
-  ok   k* =   5.0 MeV/c (eta = +0.0000)                              1.8428808    1.8428670   1.4e-05
-  ok   k* =  10.0 MeV/c (eta = +0.0000)                              1.7586465    1.7586313   1.5e-05
-  ok   k* =  20.0 MeV/c (eta = +0.0000)                              1.5764790    1.5764521   2.7e-05
-  ok   k* =  40.0 MeV/c (eta = +0.0000)                              1.2126058    1.2125660   4.0e-05
-  ok   k* =  80.0 MeV/c (eta = +0.0000)                              0.7924400    0.7924119   2.8e-05
-  ok   k* = 150.0 MeV/c (eta = +0.0000)                              0.8518547    0.8518534   1.4e-06
+  ok   k* =   5.0 MeV/c (eta = +0.0000)                              1.9185595    1.9185526   6.9e-06
+  ok   k* =  10.0 MeV/c (eta = +0.0000)                              1.8678989    1.8678913   7.6e-06
+  ok   k* =  20.0 MeV/c (eta = +0.0000)                              1.7440847    1.7440712   1.3e-05
+  ok   k* =  40.0 MeV/c (eta = +0.0000)                              1.4517325    1.4517126   2.0e-05
+  ok   k* =  80.0 MeV/c (eta = +0.0000)                              1.0101212    1.0101071   1.4e-05
+  ok   k* = 150.0 MeV/c (eta = +0.0000)                              0.9286840    0.9286834   6.8e-07
 [r-space] pLambda (non-identical, one neutral), 2 channels  (a_B = inf fm, Gauss R = 1.30 fm, n_inner = 48)
   ok   k* =   5.0 MeV/c (eta = +0.0000)                              3.9690887    3.9690146   7.4e-05
   ok   k* =  10.0 MeV/c (eta = +0.0000)                              3.8810684    3.8811360   6.8e-05
@@ -41,12 +41,12 @@
   ok   k* =  80.0 MeV/c (eta = -0.0501)                              1.1380894    1.1380781   1.1e-05
   ok   k* = 150.0 MeV/c (eta = -0.0267)                              1.0223143    1.0223068   7.4e-06
 [r-space] pi+pi- (attractive Coulomb, light), I=0,2  (a_B = -387.49 fm, Gauss R = 3.00 fm, n_inner = 48)
-  ok   k* =   5.0 MeV/c (eta = -0.1018)                              1.3582352    1.3582347   5.5e-07
-  ok   k* =  10.0 MeV/c (eta = -0.0509)                              1.1700710    1.1700720   1.0e-06
-  ok   k* =  20.0 MeV/c (eta = -0.0255)                              1.0786612    1.0786630   1.8e-06
-  ok   k* =  40.0 MeV/c (eta = -0.0127)                              1.0284206    1.0284203   3.7e-07
-  ok   k* =  80.0 MeV/c (eta = -0.0064)                              1.0063010    1.0062989   2.1e-06
-  ok   k* = 150.0 MeV/c (eta = -0.0034)                              1.0016538    1.0016526   1.2e-06
+  ok   k* =   5.0 MeV/c (eta = -0.1018)                              1.4087200    1.4087185   1.4e-06
+  ok   k* =  10.0 MeV/c (eta = -0.0509)                              1.2108474    1.2108503   2.8e-06
+  ok   k* =  20.0 MeV/c (eta = -0.0255)                              1.1094798    1.1094857   5.9e-06
+  ok   k* =  40.0 MeV/c (eta = -0.0127)                              1.0434754    1.0434779   2.5e-06
+  ok   k* =  80.0 MeV/c (eta = -0.0064)                              1.0095512    1.0095492   2.0e-06
+  ok   k* = 150.0 MeV/c (eta = -0.0034)                              1.0024600    1.0024588   1.2e-06
 [r-space] pK+ (repulsive, unequal masses)  (a_B = 83.59 fm, Gauss R = 1.50 fm, n_inner = 48)
   ok   k* =   5.0 MeV/c (eta = +0.4721)                              0.1452843    0.1452840   3.4e-07
   ok   k* =  10.0 MeV/c (eta = +0.2361)                              0.3906651    0.3906656   4.4e-07
@@ -71,9 +71,9 @@
   ok   k* = 150.0 MeV/c                                              0.9903319    0.9903332   1.3e-06
   ok   k* = 300.0 MeV/c                                              0.9929293    0.9929293   2.0e-13
 [identities]
-  ok   channel splitting, k* = 7                                     0.6630828    0.6630828   0.0e+00
-  ok   channel splitting, k* = 33                                    1.4666575    1.4666575   0.0e+00
-  ok   per-call amplitude override                                   0.4069864    0.4069864   0.0e+00
+  ok   channel splitting, k* = 7                                     0.6630792    0.6630792   0.0e+00
+  ok   channel splitting, k* = 33                                    1.4666839    1.4666839   0.0e+00
+  ok   per-call amplitude override                                   0.4069809    0.4069809   0.0e+00
   ok   Q2 -> k*, equal masses: k* = sqrt(Q2)/2                       0.0500000    0.0500000   5.3e-16
   ok   k* -> Q2 -> k* round trip (p Lambda)                          0.1230000    0.1230000   3.7e-16
   ok   Q2 at threshold = -(m1-m2)^2 (p Lambda)                      -0.0314747   -0.0314747   7.8e-16
@@ -81,13 +81,15 @@
   ok   numerical D(0) vs analytic, alpha = 1.0                       1.0000000    1.0000000   5.9e-15
   ok   numerical D(0) vs analytic, alpha = 1.4                       1.0000000    1.0000000   5.3e-15
   ok   numerical D(0) vs analytic, alpha = 2.0                       1.0000000    1.0000000   1.9e-15
+  ok   numerical D(0), offset Gaussian, R = 1.0, d = 6.28            1.0000000    1.0000000   2.5e-11
+  ok   numerical D(0), offset Gaussian, R = 1.5, d = 2.00            1.0000000    1.0000000   1.2e-14
   ok   levy2(R, R) == levy(R)                                        2.0000000    2.0000000   0.0e+00
   ok   levy_product(equal alphas) == levy2: f(0.4)                   0.4688956    0.4688956   5.6e-17
   ok   levy_product(equal alphas) == levy2: D(0)                     1.0000000    1.0000000   3.3e-15
   ok   Flatte elastic unitarity |S| = 1                              1.0000000    1.0000000   0.0e+00
   ok   gamow_factor(-eta) = gamow_factor(eta) exp(2 pi eta)          2.2223947    2.2223947   4.4e-16
-[timing] pp       precompute 50 bins:   548.0 ms (n_inner = 48)
-[timing] pXi-     precompute 50 bins:   546.2 ms (n_inner = 48)
+[timing] pp       precompute 50 bins:   684.1 ms (n_inner = 48)
+[timing] pXi-     precompute 50 bins:   656.9 ms (n_inner = 48)
 [timing] pLambda  precompute 50 bins:     0.1 ms (n_inner = 48)
 
-76 passed, 0 failed (2.5 s)
+78 passed, 0 failed (2.8 s)
