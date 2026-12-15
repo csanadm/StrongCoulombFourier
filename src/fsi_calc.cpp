@@ -251,6 +251,152 @@ cplx L_eta0(double alpha) {
     return l1 - l2;
 }
 
+// W4(eta, xi) by the reflection identity (detailed derivation, Proposition "Reflection identity"):
+//   W4 = -2 Re L(xi) - T(xi),   T = A_c xi^-2 (1 + 1/xi)^{2 i eta} 2F1(1 + i eta, 1 + i eta; 2; xi^-2 - i0),
+//   L(xi) = int_0^inf dsigma exp(i eta Lambda(sigma)) / ((sigma + xi)(sigma + xi + 1)),
+//   Lambda(sigma) = ln(1 + xi / (sigma (sigma + xi + 1))).
+// Re L: sigma in [0, a], a = min(xi, 1)/4, from the Taylor series of the smooth factor against sigma^{-i eta}
+// (the phase winds as eta ln sigma there); [a, B], B = 4 (xi + 1), Gauss-Legendre panels in ln sigma;
+// [B, inf) one panel in t = B / sigma.
+// T: z = xi^-2 <= zA direct series; zA < z <= zB connection formula at z = 1 (DLMF 15.8.4);
+// z > zB expansion in 1/z = xi^2 (DLMF 15.8.8 with a = b), where A_c cancels:
+//   T = -(1 + xi)^{2 i eta} sum_k c_k [ -2 ln xi + i pi (1 + coth(pi eta)) + 2 psi(k+1) - 2 psi(1+i eta+k) + 1/(i eta + k) ],
+//   c_0 = 1, c_k = c_{k-1} (i eta + k)(i eta + k - 1) xi^2 / k^2.
+class W4Refl {
+public:
+    explicit W4Refl(double eta) : eta_(eta), nu_(0.0, eta) {
+        Ac_ = gamow_factor(eta);
+        const double ae = std::abs(eta);
+        zA_ = (ae <= 4.0) ? 0.5 : 0.3;
+        zB_ = (ae <= 4.0) ? 1.6 : 1.8;
+        // connection-formula coefficients, a = b = 1 + nu, c = 2
+        g1_ = cgamma(-2.0 * nu_) / (cgamma(1.0 - nu_) * cgamma(1.0 - nu_));
+        g2_ = cgamma(2.0 * nu_) / (cgamma(1.0 + nu_) * cgamma(1.0 + nu_));
+        psi1nu_ = cdigamma(1.0 + nu_);
+        // i pi (1 + coth(pi eta)) and, for k = 0, 1/(i eta) + i pi coth(pi eta) = i (pi coth(pi eta) - 1/eta)
+        const double x = PI * eta;
+        const double coth_m_inv = (std::abs(x) < 1e-3) ? (x / 3.0 - x * x * x / 45.0) : (1.0 / std::tanh(x) - 1.0 / x);
+        ipi_coth_ = cplx(0.0, PI / std::tanh(x));
+        k0_extra_ = cplx(0.0, PI * coth_m_inv);   // 1/(i eta) + i pi coth(pi eta)
+        // panel width in ln sigma: the phase varies by up to |eta| per unit of ln sigma
+        h_ = std::min(2.0, 8.0 / std::max(1.0, ae));
+    }
+
+    cplx operator()(double xi) const { return cplx(-2.0 * ReL(xi), 0.0) - T(xi); }
+
+    double ReL(double xi) const {
+        const auto& gl = static_gl();
+        const double a = 0.25 * std::min(xi, 1.0);
+        const double B = 4.0 * (xi + 1.0);
+        double tot = left_piece(xi, a);
+        // middle: u = ln sigma in [ln a, ln B]
+        const double ua = std::log(a), ub = std::log(B);
+        const int np = std::max(1, int(std::ceil((ub - ua) / h_)));
+        const double hu = (ub - ua) / np;
+        for (int p = 0; p < np; ++p) {
+            const double u0 = ua + p * hu;
+            for (std::size_t i = 0; i < gl.x16.size(); ++i) {
+                const double s = std::exp(u0 + hu * gl.x16[i]);
+                const double lam = std::log1p(xi / (s * (s + xi + 1.0)));
+                tot += gl.w16[i] * hu * s * std::cos(eta_ * lam) / ((s + xi) * (s + xi + 1.0));
+            }
+        }
+        // tail: sigma = B / t, t in (0, 1]
+        for (std::size_t i = 0; i < gl.x16.size(); ++i) {
+            const double t = gl.x16[i];
+            const double lam = std::log1p(xi * t * t / (B * (B + (xi + 1.0) * t)));
+            tot += gl.w16[i] * B * std::cos(eta_ * lam) / ((B + xi * t) * (B + (xi + 1.0) * t));
+        }
+        return tot;
+    }
+
+    cplx T(double xi) const {
+        const double z = 1.0 / (xi * xi);
+        if (z <= zA_) {
+            const cplx ph = std::exp(cplx(0.0, 2.0 * eta_ * std::log1p(1.0 / xi)));
+            return Ac_ * z * ph * F2_direct(z);
+        }
+        if (z <= zB_) {
+            const cplx ph = std::exp(cplx(0.0, 2.0 * eta_ * std::log1p(1.0 / xi)));
+            return Ac_ * z * ph * F2_connection(z);
+        }
+        return T_large_z(xi);
+    }
+
+private:
+    double eta_, Ac_, zA_, zB_, h_;
+    cplx nu_, g1_, g2_, psi1nu_, ipi_coth_, k0_extra_;
+
+    // int_0^a dsigma sigma^{-nu} A(sigma), A = (1+sigma)^nu (xi+sigma)^{nu-1} (1+xi+sigma)^{-nu-1} = sum a_n sigma^n,
+    // from P A' = Q A with P = (1+sigma)(xi+sigma)(1+xi+sigma); real part returned
+    double left_piece(double xi, double a) const {
+        const cplx nu = nu_;
+        const double p0 = xi * (1.0 + xi), p1 = xi * xi + 3.0 * xi + 1.0, p2 = 2.0 * (1.0 + xi);
+        const cplx q0 = nu * xi * (1.0 + xi) + (nu - 1.0) * (1.0 + xi) - (nu + 1.0) * xi;
+        const cplx q1 = nu * (1.0 + 2.0 * xi) + (nu - 1.0) * (2.0 + xi) - (nu + 1.0) * (1.0 + xi);
+        const cplx q2 = nu - 2.0;
+        // a_0 = xi^{nu-1} (1+xi)^{-nu-1}
+        cplx an = std::exp(cplx(-std::log(xi) - std::log1p(xi), eta_ * (std::log(xi) - std::log1p(xi))));
+        cplx am1(0.0, 0.0), am2(0.0, 0.0);
+        // sum_n a_n a^{n+1-nu} / (n+1-nu); work with a_n a^n to keep terms O(4^-n)
+        const cplx a_mnu = std::exp(cplx(0.0, -eta_ * std::log(a)));
+        cplx sum(0.0, 0.0);
+        double apow = 1.0;   // a^n
+        for (int n = 0; n < 200; ++n) {
+            const cplx term = an * apow / (double(n) + 1.0 - nu);
+            sum += term;
+            if (n > 4 && std::abs(term) < 1e-17 * std::abs(sum)) break;
+            const cplx anp1 = (q0 * an + q1 * am1 + q2 * am2 - p1 * double(n) * an - p2 * double(n - 1) * am1
+                               - double(n - 2) * am2) / (p0 * (n + 1.0));
+            am2 = am1; am1 = an; an = anp1;
+            apow *= a;
+        }
+        return (a * a_mnu * sum).real();
+    }
+
+    // 2F1(1+nu, 1+nu; 2; z), 0 < z < 1
+    cplx F2_direct(double z) const {
+        cplx term(1.0, 0.0), s(1.0, 0.0);
+        for (int k = 0; k < 5000; ++k) {
+            term *= (1.0 + nu_ + double(k)) * (1.0 + nu_ + double(k)) / ((k + 1.0) * (k + 2.0)) * z;
+            s += term;
+            if (k > 4 && std::abs(term) < 1e-17 * std::abs(s)) break;
+        }
+        return s;
+    }
+    // DLMF 15.8.4: 2F1(a,b;c;z) = g1 2F1(a,b;a+b-c+1;1-z) + (1-z)^{c-a-b} g2 2F1(c-a,c-b;c-a-b+1;1-z),
+    // a = b = 1+nu, c = 2; for z > 1 (z - i0): (1-z)^{-2nu} = (z-1)^{-2nu} e^{2 pi eta}
+    cplx F2_connection(double z) const {
+        const double w = 1.0 - z;
+        const cplx s1 = hyp2f1_series(1.0 + nu_, 1.0 + nu_, 1.0 + 2.0 * nu_, cplx(w, 0.0));
+        const cplx s2 = hyp2f1_series(1.0 - nu_, 1.0 - nu_, 1.0 - 2.0 * nu_, cplx(w, 0.0));
+        const double aw = std::abs(w);
+        cplx pw = std::exp(cplx(0.0, -2.0 * eta_ * std::log(aw)));
+        if (w < 0.0) pw *= std::exp(2.0 * PI * eta_);
+        return g1_ * s1 + pw * g2_ * s2;
+    }
+    cplx T_large_z(double xi) const {
+        const double y = xi * xi;
+        const cplx base(-2.0 * std::log(xi), 0.0);
+        const cplx ipi1 = cplx(0.0, PI) + ipi_coth_;   // i pi (1 + coth(pi eta))
+        cplx c(1.0, 0.0), sum(0.0, 0.0);
+        double psik = -0.57721566490153286;  // psi(1)
+        cplx psinu = psi1nu_;                 // psi(1 + nu)
+        for (int k = 0; k < 5000; ++k) {
+            if (k > 0) {
+                c *= (nu_ + double(k)) * (nu_ + double(k - 1)) / (double(k) * k) * y;
+                psik += 1.0 / k;
+                psinu += 1.0 / (nu_ + double(k));
+            }
+            const cplx extra = (k == 0) ? (cplx(0.0, PI) + k0_extra_) : (ipi1 + 1.0 / (nu_ + double(k)));
+            const cplx term = c * (base + 2.0 * psik - 2.0 * psinu + extra);
+            sum += term;
+            if (k > 4 && std::abs(term) < 1e-17 * std::abs(sum)) break;
+        }
+        return -std::exp(cplx(0.0, 2.0 * eta_ * std::log1p(xi))) * sum;
+    }
+};
+
 template <class F>
 Integrals integrate_bin(const KernelBin& b, F&& f) {
     Integrals I;
@@ -812,7 +958,11 @@ KernelBin FsiCalculator::build_bin(double k_MeV) const {
     const double exp_pi_eta = std::exp(PI * b.eta);
     const cplx i_over_pi_g = cplx(0.0, 1.0) / (PI * b.Gamma_1mieta);
     std::unique_ptr<QEta> Qeta;
-    if (!neutral && rule_ == InnerRule::Single) Qeta = std::make_unique<QEta>(b.eta);
+    std::unique_ptr<W4Refl> W4r;
+    if (!neutral && rule_ == InnerRule::Single) {
+        Qeta = std::make_unique<QEta>(b.eta);
+        W4r = std::make_unique<W4Refl>(b.eta);
+    }
 
     for (int j = 0; j < n; ++j) {
         const double x = gl_x_[j];
@@ -846,9 +996,14 @@ KernelBin FsiCalculator::build_bin(double k_MeV) const {
                 b.K3_high[j] = w * inv_x3 * W3_kernel(b.eta, inv_x, g2, in_x_, in_w_, inu_x_, inu_w_);
             }
 
-            // K4 from contour-rotated W4(eta, xi) = L_rot(-xi) - L_rot(+xi)
-            b.K4_low[j]  = i_over_pi_g * w * x * (L_rot(b.eta, -x) - L_rot(b.eta, x));
-            b.K4_high[j] = i_over_pi_g * w * inv_x3 * (L_rot(b.eta, -inv_x) - L_rot(b.eta, inv_x));
+            // K4 from W4(eta, xi): reflection identity (default) or contour-rotated L_rot(-xi) - L_rot(+xi)
+            if (rule_ == InnerRule::Single) {
+                b.K4_low[j]  = i_over_pi_g * w * x * (*W4r)(x);
+                b.K4_high[j] = i_over_pi_g * w * inv_x3 * (*W4r)(inv_x);
+            } else {
+                b.K4_low[j]  = i_over_pi_g * w * x * (L_rot(b.eta, -x) - L_rot(b.eta, x));
+                b.K4_high[j] = i_over_pi_g * w * inv_x3 * (L_rot(b.eta, -inv_x) - L_rot(b.eta, inv_x));
+            }
         } else {
             // eta = 0: W3 = 1, L_rot(0, alpha) = ln(alpha + 1 - i0) - ln(alpha - i0)
             b.K3_low[j]  = w * x;
@@ -947,3 +1102,9 @@ Components FsiCalculator::evaluate_direct(double k_MeV, const Source& src, doubl
 }
 
 } // namespace fsi
+
+// ---------------------------------------------------------------- test hooks (W4 kernels)
+namespace fsi {
+cplx W4_reflection(double eta, double xi) { return W4Refl(eta)(xi); }
+cplx W4_rotated(double eta, double xi) { return L_rot(eta, -xi) - L_rot(eta, xi); }
+}

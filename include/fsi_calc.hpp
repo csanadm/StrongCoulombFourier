@@ -46,6 +46,9 @@ constexpr double D0_PP_DEFAULT = 2.77;  // fm
 // ---------------------------------------------------------------- special functions
 cplx cgamma(cplx z);
 cplx cdigamma(cplx z);
+// W4(eta, xi) kernel of I4 (eta != 0): reflection identity (default rule) and contour-rotated form (Mapped, Legacy)
+cplx W4_reflection(double eta, double xi);
+cplx W4_rotated(double eta, double xi);
 double gamow_factor(double eta);             // A_c = 2 pi eta / (exp(2 pi eta) - 1), any sign of eta
 double h_eta(double eta);                    // h(eta) = Re psi(1 + i eta) - ln|eta|, eta != 0
 double two_k_eta_h(double k_fminv, double eta); // 2 k eta h(eta) [fm^-1] = (2/a_B) h(eta); 0 at eta = 0
@@ -257,6 +260,9 @@ struct Components {
 //   Mapped: nested h_tilde form, endpoint-clustered rule for the inner integral; ~1e-6 relative at 48-64 nodes
 //   Legacy: nested form with plain Gauss-Legendre as in the original pp code (~1e-4 relative error in the
 //     |f_c|^2 term at 32 nodes); used by the ppfsi compatibility API
+// The rule also selects the I4 kernel W4: Single uses the reflection identity (one real integral plus a
+// hypergeometric function, ~1e-12 for |eta| <= 8); Mapped and Legacy keep the contour-rotated integral of
+// L(-xi) - L(xi) (~1e-4 for |eta| <~ 1, failing for |eta| >~ 4), so the ppfsi regression stays identical.
 enum class InnerRule { Single, Mapped, Legacy };
 constexpr int DEFAULT_INNER_NODES = 48;   // Mapped
 constexpr int DEFAULT_SINGLE_NODES = 32;  // Single, per piece

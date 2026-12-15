@@ -231,6 +231,28 @@ int main() {
         check("I3, pXi-, k* = 1: Single 32 / Single 64 nodes", c32.integrals(0, src).I3 / c64.integrals(0, src).I3, 1.0, 1e-9);
     }
 
+    {
+        // W4 kernel of I4: reflection identity (default) vs high-precision values (mpmath, 30 digits, from the
+        // definition W4 = L(-xi) - L(xi)), both signs of eta, xi below, near and above 1. The contour-rotated
+        // L_rot form (Mapped, Legacy rules) is accurate to about 1e-4 for |eta| <= 1 and fails for |eta| >~ 4.
+        struct W4ref { double eta, xi, re, im; };
+        const W4ref refs[] = {
+            {-0.1, 0.05, -0.071909461985756659, 3.0816585827405777},
+            {1.0, 0.3, -3.3083453353688137, 2.7178058314186911},
+            {1.0, 1.5, -0.81807279449415579, -0.0048958285154874519},
+            {-4.0, 0.999, -3.5958983863839930e-12, 0.64626220200508971},
+            {-4.0, 1.01, 0.65213647166172060, 1.2368784238653821},
+            {8.0, 0.6, -1.0237672994640721, -0.66950974684657823},
+            {8.0, 30.0, -0.050971215982188631, -4.0556250879687698e-24},
+            {13.0, 2.0, -0.23943912839129737, -1.8901444640427486e-36},
+        };
+        for (const auto& r : refs) {
+            char buf[80];
+            std::snprintf(buf, sizeof buf, "W4 reflection, eta = %+5.1f, xi = %5.3f: |W4 - ref|", r.eta, r.xi);
+            check(buf, std::abs(W4_reflection(r.eta, r.xi) - cplx(r.re, r.im)), 0.0, 1e-10);
+        }
+    }
+
     // ------------------------------------------------------------ timing
     {
         std::vector<double> kb;

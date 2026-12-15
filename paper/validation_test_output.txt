@@ -90,8 +90,16 @@
   ok   gamow_factor(-eta) = gamow_factor(eta) exp(2 pi eta)          2.2223947    2.2223947   4.4e-16
   ok   I3, pp, k* = 20: Single / Mapped                              1.0000000    1.0000000   2.4e-08
   ok   I3, pXi-, k* = 1: Single 32 / Single 64 nodes                 1.0000000    1.0000000   1.2e-13
-[timing] pp       precompute 50 bins:   594.5 ms (n_inner = 32)
-[timing] pXi-     precompute 50 bins:   600.0 ms (n_inner = 32)
+  ok   W4 reflection, eta =  -0.1, xi = 0.050: |W4 - ref|            0.0000000    0.0000000   5.4e-14
+  ok   W4 reflection, eta =  +1.0, xi = 0.300: |W4 - ref|            0.0000000    0.0000000   3.9e-14
+  ok   W4 reflection, eta =  +1.0, xi = 1.500: |W4 - ref|            0.0000000    0.0000000   1.7e-15
+  ok   W4 reflection, eta =  -4.0, xi = 0.999: |W4 - ref|            0.0000000    0.0000000   2.8e-14
+  ok   W4 reflection, eta =  -4.0, xi = 1.010: |W4 - ref|            0.0000000    0.0000000   3.2e-14
+  ok   W4 reflection, eta =  +8.0, xi = 0.600: |W4 - ref|            0.0000000    0.0000000   1.2e-12
+  ok   W4 reflection, eta =  +8.0, xi = 30.000: |W4 - ref|           0.0000000    0.0000000   1.1e-16
+  ok   W4 reflection, eta = +13.0, xi = 2.000: |W4 - ref|            0.0000000    0.0000000   5.6e-16
+[timing] pp       precompute 50 bins:   123.8 ms (n_inner = 32)
+[timing] pXi-     precompute 50 bins:   110.5 ms (n_inner = 32)
 [timing] pLambda  precompute 50 bins:     0.1 ms (n_inner = 32)
 
-80 passed, 0 failed (3.3 s)
+88 passed, 0 failed (2.1 s)
