@@ -3,6 +3,7 @@
 //
 //   non-identical:  Psi = psi_c(r) + X(r)
 //   identical, space symmetry s = +-1:  Psi = [psi_c(r) + s psi_c(-r) + (1 + s) X(r)] / sqrt(2)
+//   charge-exchange channel (fed from the partner charge state): X(r), or (1 + s) X(r) / sqrt(2) if identical
 //
 //   psi_c(r) = sqrt(A_c) exp(i k r c) 1F1(-i eta; 1; i k r (1 - c)),   c = cos(theta)
 //   X(r)     = A_c f_c H+(eta, k r) / r,   H+ = G0 + i F0   (common phase e^{i sigma0} dropped)
@@ -205,7 +206,10 @@ inline double correlation(const fsi::PairSpec& pair, double k_MeV, const Density
                     const double cc = cx[c];
                     const cd psi = sAc * std::exp(cd(0.0, k * r * cc)) * W.at(k * r * (1.0 - cc));
                     cd Psi;
-                    if (!pair.identical) {
+                    if (ch.charge_exchange) {
+                        // pairs fed from the partner charge state: scattered wave only
+                        Psi = pair.identical ? (1.0 + ch.space_symmetry) * X / std::sqrt(2.0) : X;
+                    } else if (!pair.identical) {
                         Psi = psi + X;
                     } else {
                         const cd psim = sAc * std::exp(cd(0.0, -k * r * cc)) * W.at(k * r * (1.0 + cc));
@@ -260,7 +264,10 @@ inline std::vector<double> correlation_parts(const fsi::PairSpec& pair, double k
                     const double cc = cx[c];
                     const cd psi = sAc * std::exp(cd(0.0, k * r * cc)) * W.at(k * r * (1.0 - cc));
                     cd Psi, Pc, Ps;
-                    if (!pair.identical) {
+                    if (ch.charge_exchange) {
+                        Pc = 0.0;
+                        Ps = pair.identical ? (1.0 + ch.space_symmetry) * X / std::sqrt(2.0) : X;
+                    } else if (!pair.identical) {
                         Pc = psi; Ps = X;
                     } else {
                         const cd psim = sAc * std::exp(cd(0.0, -k * r * cc)) * W.at(k * r * (1.0 + cc));

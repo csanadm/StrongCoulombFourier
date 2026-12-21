@@ -596,6 +596,17 @@ Amplitude Amplitude::callback(std::function<cplx(double)> f, double d0_corr) {
     return a;
 }
 
+Amplitude Amplitude::mix(const std::vector<double>& coeff, const std::vector<Amplitude>& parts,
+                         double d0_corr) {
+    if (coeff.size() != parts.size()) throw std::invalid_argument("Amplitude::mix: one coefficient per part needed");
+    Amplitude a;
+    a.kind = Kind::Mix;
+    a.mix_coeff = coeff;
+    a.mix_parts = parts;
+    a.d0_correction = d0_corr;
+    return a;
+}
+
 cplx Amplitude::K(double k, double m1, double m2) const {
     switch (kind) {
     case Kind::EffectiveRange: {
@@ -616,6 +627,11 @@ cplx Amplitude::K(double k, double m1, double m2) const {
         if (f == cplx(0.0, 0.0)) return cplx(1e300, 0.0);
         return cplx(1.0, 0.0) / f + cplx(0.0, k);
     }
+    case Kind::Mix: {
+        const cplx f = f_strong_at(k, m1, m2);
+        if (f == cplx(0.0, 0.0)) return cplx(1e300, 0.0);
+        return cplx(1.0, 0.0) / f + cplx(0.0, k);
+    }
     case Kind::None:
     default:
         return cplx(1e300, 0.0);
@@ -625,6 +641,11 @@ cplx Amplitude::K(double k, double m1, double m2) const {
 cplx Amplitude::f_strong_at(double k, double m1, double m2) const {
     if (kind == Kind::None) return cplx(0.0, 0.0);
     if (kind == Kind::Callback) return f_strong(k);
+    if (kind == Kind::Mix) {
+        cplx f(0.0, 0.0);
+        for (std::size_t j = 0; j < mix_parts.size(); ++j) f += mix_coeff[j] * mix_parts[j].f_strong_at(k, m1, m2);
+        return f;
+    }
     return cplx(1.0, 0.0) / (K(k, m1, m2) - cplx(0.0, k));
 }
 
@@ -636,6 +657,13 @@ double Amplitude::d0_finite_range() const {
 
 cplx fc_amplitude(const Amplitude& amp, double k, double eta, double m1, double m2) {
     if (!amp.active()) return cplx(0.0, 0.0);
+    if (amp.kind == Amplitude::Kind::Mix) {
+        // each part is Coulomb-modified with the Coulomb interaction of this pair
+        cplx f(0.0, 0.0);
+        for (std::size_t j = 0; j < amp.mix_parts.size(); ++j)
+            f += amp.mix_coeff[j] * fc_amplitude(amp.mix_parts[j], k, eta, m1, m2);
+        return f;
+    }
     const double Ac = gamow_factor(eta);
     return cplx(1.0, 0.0) / (amp.K(k, m1, m2) - two_k_eta_h(k, eta) - cplx(0.0, k * Ac));
 }
@@ -658,7 +686,8 @@ double PairSpec::bohr_radius_fm() const {
 double PairSpec::exchange_weight() const {
     if (!identical) return 0.0;
     double e = 0.0;
-    for (const auto& c : channels) e += c.weight * c.space_symmetry;
+    for (const auto& c : channels)
+        if (!c.charge_exchange) e += c.weight * c.space_symmetry;
     return e;
 }
 
@@ -668,7 +697,10 @@ void PairSpec::validate() const {
     double wsum = 0.0;
     for (const auto& c : channels) {
         if (c.weight < 0.0) throw std::invalid_argument("PairSpec " + name + ": negative channel weight");
-        wsum += c.weight;
+        if (c.charge_exchange && identical && c.space_symmetry != 1)
+            throw std::invalid_argument("PairSpec " + name + ": charge-exchange channel '" + c.name +
+                                        "' of identical particles needs space_symmetry = +1");
+        if (!c.charge_exchange) wsum += c.weight;
         if (identical) {
             if (c.space_symmetry != 1 && c.space_symmetry != -1)
                 throw std::invalid_argument("PairSpec " + name + ": identical-pair channel '" + c.name +
@@ -682,7 +714,11 @@ void PairSpec::validate() const {
         }
     }
     if (std::abs(wsum - 1.0) > 1e-9)
-        throw std::invalid_argument("PairSpec " + name + ": channel weights sum to " + std::to_string(wsum) + ", not 1");
+        throw std::invalid_argument("PairSpec " + name + ": channel weights (without charge-exchange channels) sum to " +
+                                    std::to_string(wsum) + ", not 1");
+    if (!isospin.empty() && (isospin.elastic.size() != isospin.labels.size() ||
+                             isospin.exchange.size() != isospin.labels.size()))
+        throw std::invalid_argument("PairSpec " + name + ": inconsistent isospin map");
     if (identical && (a.mass != b.mass || a.charge != b.charge || a.spin != b.spin))
         throw std::invalid_argument("PairSpec " + name + ": identical pair with different particles");
 }
@@ -703,6 +739,32 @@ void PairSpec::set_amplitude(const std::string& n, const Amplitude& amp) {
     if (identical && channels[i].space_symmetry == -1 && amp.active())
         throw std::invalid_argument("PairSpec " + name + ": channel '" + n + "' is spatially antisymmetric");
     channels[i].amp = amp;
+}
+
+void PairSpec::set_isospin_amplitudes(const std::string& spin_channel, const std::vector<Amplitude>& f_I,
+                                      double d0_corr) {
+    if (isospin.empty()) throw std::invalid_argument("PairSpec " + name + ": no isospin map (not a charge-exchange pair)");
+    if (f_I.size() != isospin.labels.size())
+        throw std::invalid_argument("PairSpec " + name + ": need " + std::to_string(isospin.labels.size()) +
+                                    " isospin amplitudes");
+    set_amplitude(spin_channel, Amplitude::mix(isospin.elastic, f_I, d0_corr));
+    const int ix = channel_index(spin_channel + "-exchange");
+    if (ix >= 0) channels[ix].amp = Amplitude::mix(isospin.exchange, f_I, 0.0);
+}
+
+void PairSpec::set_exchange_rate(double w) {
+    if (w < 0.0) throw std::invalid_argument("PairSpec " + name + ": negative exchange rate");
+    const std::string suffix = "-exchange";
+    for (auto& c : channels) {
+        if (!c.charge_exchange) continue;
+        const std::string base = (c.name.size() > suffix.size() &&
+                                  c.name.compare(c.name.size() - suffix.size(), suffix.size(), suffix) == 0)
+                                     ? c.name.substr(0, c.name.size() - suffix.size()) : "";
+        const int i = channel_index(base);
+        if (i < 0) throw std::invalid_argument("PairSpec " + name + ": charge-exchange channel '" + c.name +
+                                               "' has no spin channel '" + base + "'");
+        c.weight = w * channels[i].weight;
+    }
 }
 
 PairSpec PairSpec::identical_pair(const Particle& p, const Amplitude& s_wave, const std::string& name) {
@@ -734,7 +796,7 @@ PairSpec PairSpec::nonidentical_pair(const Particle& a, const Particle& b, const
     ps.b = b;
     ps.identical = false;
     ps.channels = channels;
-    for (auto& c : ps.channels) c.space_symmetry = 0;
+    for (auto& c : ps.channels) c.space_symmetry = 0;  // charge-exchange channels keep their flag
     ps.validate();
     return ps;
 }
@@ -768,27 +830,49 @@ PairSpec PairSpec::preset(const std::string& n) {
         ps.validate();
         return ps;
     }
+    // Pairs with a charge-exchange partner: one channel per spin state with the elastic amplitude, plus a
+    // charge-exchange channel (|f_x|^2 term only, weight rho_c * w with w = 1). With amplitudes from
+    // set_isospin_amplitudes() this reproduces the isospin-channel sum exactly (finite-range term aside).
+    const double r2_3 = std::sqrt(2.0) / 3.0;
     if (n == "pi0pi0") {
+        // s-wave of pi0 pi0: I = 0 weight 1/3, I = 2 weight 2/3; partner: the symmetrised pi+ pi- state
         PairSpec ps = identical_pair(pi0(), none, n);
-        ps.channels = {{"I=0", 1.0 / 3.0, +1, none}, {"I=2", 2.0 / 3.0, +1, none}};
+        ps.channels = {{"s-wave", 1.0, +1, none}, {"s-wave-exchange", 1.0, +1, none, true}};
+        ps.isospin = {{"I=0", "I=2"}, {1.0 / 3.0, 2.0 / 3.0}, {-r2_3, r2_3}, "pi+ pi-"};
         ps.validate();
         return ps;
     }
     if (n == "pLambda") return spin_half_pair(proton(), lambda(), none, none, n);
-    if (n == "pXi-")
-        return nonidentical_pair(proton(), xi_minus(),
-                                 {{"I0S0", 0.125, 0, none}, {"I0S1", 0.375, 0, none},
-                                  {"I1S0", 0.125, 0, none}, {"I1S1", 0.375, 0, none}}, n);
-    if (n == "pi+pi-")
+    if (n == "pXi-") {
+        PairSpec ps = nonidentical_pair(proton(), xi_minus(),
+                                        {{"singlet", 0.25, 0, none}, {"triplet", 0.75, 0, none},
+                                         {"singlet-exchange", 0.25, 0, none, true},
+                                         {"triplet-exchange", 0.75, 0, none, true}}, n);
+        // p Xi- = (|1,0> + |0,0>)/sqrt2, n Xi0 = (|1,0> - |0,0>)/sqrt2
+        ps.isospin = {{"I=0", "I=1"}, {0.5, 0.5}, {-0.5, 0.5}, "n Xi0"};
+        ps.validate();
+        return ps;
+    }
+    if (n == "pi+pi-") {
         // Pions are treated as identical isovector bosons, so the s-wave of a pi+pi- pair belongs to the
-        // symmetrised charge state (|+-> + |-+>)/sqrt2, with I = 0 and I = 2 weights 2/3 and 1/3; the
-        // I = 1 part is odd in r and has no s-wave. The elastic s-wave amplitude is (2 f_0 + f_2)/3
-        // (Lednicky, nucl-th/0501065, Eq. (136)). The weights 1/3, 1/2, 1/6 of the ordered state |+->
-        // would halve the strong part.
-        return nonidentical_pair(pi_plus(), pi_minus(),
-                                 {{"I=0", 2.0 / 3.0, 0, none}, {"I=2", 1.0 / 3.0, 0, none}}, n);
-    if (n == "pK-") return nonidentical_pair(proton(), k_minus(), {{"I=0", 0.5, 0, none}, {"I=1", 0.5, 0, none}}, n);
-    if (n == "pK+") return nonidentical_pair(proton(), k_plus(), {{"I=1", 1.0, 0, none}}, n);
+        // symmetrised charge state (|+-> + |-+>)/sqrt2 = sqrt(2/3)|0,0> + sqrt(1/3)|2,0>; the I = 1 part is
+        // odd in r and has no s-wave. The elastic s-wave amplitude is (2 f_0 + f_2)/3 (Lednicky,
+        // nucl-th/0501065, Eq. (136)); the charge-exchange partner is pi0 pi0 = sqrt(2/3)|2,0> - sqrt(1/3)|0,0>.
+        PairSpec ps = nonidentical_pair(pi_plus(), pi_minus(),
+                                        {{"s-wave", 1.0, 0, none}, {"s-wave-exchange", 1.0, 0, none, true}}, n);
+        ps.isospin = {{"I=0", "I=2"}, {2.0 / 3.0, 1.0 / 3.0}, {-r2_3, r2_3}, "pi0 pi0"};
+        ps.validate();
+        return ps;
+    }
+    if (n == "pK-") {
+        // p K- = (|1,0> + |0,0>)/sqrt2, n K0bar = (|1,0> - |0,0>)/sqrt2
+        PairSpec ps = nonidentical_pair(proton(), k_minus(),
+                                        {{"s-wave", 1.0, 0, none}, {"s-wave-exchange", 1.0, 0, none, true}}, n);
+        ps.isospin = {{"I=0", "I=1"}, {0.5, 0.5}, {-0.5, 0.5}, "n K0bar"};
+        ps.validate();
+        return ps;
+    }
+    if (n == "pK+") return nonidentical_pair(proton(), k_plus(), {{"s-wave", 1.0, 0, none}}, n);
 
     std::string list;
     for (const auto& s : preset_names()) list += " " + s;
@@ -1051,7 +1135,7 @@ Components FsiCalculator::assemble(const KernelBin& b, const Integrals& I, doubl
 
     Components out;
     out.coulomb = b.N2 * (I.I1 + eps_ * I.I2);
-    double c_int = 0.0, c_sq = 0.0, c_eff = 0.0;
+    double c_int = 0.0, c_sq = 0.0, c_eff = 0.0, c_x = 0.0;
     for (std::size_t c = 0; c < pair_.channels.size(); ++c) {
         const Channel& ch = pair_.channels[c];
         const Amplitude& amp = amps ? amps[c] : ch.amp;
@@ -1063,6 +1147,11 @@ Components FsiCalculator::assemble(const KernelBin& b, const Integrals& I, doubl
         if (wg == 0.0) continue;
         const cplx fc = fc_amplitude(amp, b.k, b.eta, m1, m2);
         const double fc2 = std::norm(fc);
+        if (ch.charge_exchange) {
+            // pairs fed from the partner charge state: only the scattered wave, no interference, no d0 term
+            c_x += wg * 2.0 * b.k * b.k * exp_full * (b.N2 * b.N2) * fc2 * I.I3;
+            continue;
+        }
         c_int += wg * 2.0 * b.k * exp_half * b.N2 * (cplx(0.0, 1.0) * std::conj(b.N) * std::conj(fc) * I.I4).real();
         c_sq  += wg * 2.0 * b.k * b.k * exp_full * (b.N2 * b.N2) * fc2 * I.I3;
         if (finite_range) c_eff += -wg * PI * D0 * b.N2 * fc2 * amp.d0_finite_range();
@@ -1070,7 +1159,8 @@ Components FsiCalculator::assemble(const KernelBin& b, const Integrals& I, doubl
     out.interf = c_int;
     out.strong2 = c_sq;
     out.effrange = c_eff;
-    out.core = out.coulomb + c_int + c_sq + c_eff;
+    out.exchange = c_x;
+    out.core = out.coulomb + c_int + c_sq + c_eff + c_x;
     out.total = (1.0 - lambda) + lambda * out.core;
     return out;
 }

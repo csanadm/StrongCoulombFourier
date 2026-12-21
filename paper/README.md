@@ -2,7 +2,7 @@
 
 This folder reproduces the figures and tables of
 
-M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong final-state interactions in femtoscopy with Lévy sources: a fast Fourier-space calculation for general pairs*.
+M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*.
 
 All calculations use the library in `../include` and `../src`. The CSV files here are the outputs used in the paper, so each plot can be redrawn without rerunning the calculation. The C++ steps need a C++17 compiler. The Python steps need `numpy` and `matplotlib`; the exact-solution steps also need `scipy` and `mpmath`.
 

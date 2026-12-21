@@ -17,11 +17,17 @@
 //     norm, lambda, R [fm], alpha, beta_T, and per channel <channel>.f0, <channel>.f0_im,
 //     <channel>.d0, <channel>.d0_im [fm]. A channel without <channel>.f0 keeps the preset's
 //     amplitude (None except for pp). Channel names are listed when the program starts.
+//     For pairs with a charge-exchange partner (pK-, pXi-, pi+pi-, pi0pi0) the amplitudes can instead
+//     be given per isospin, <spin channel>.<I>.f0 etc. with <I> = I0, I1 or I2 (e.g. singlet.I0.f0);
+//     they then set the elastic and the charge-exchange channel of that spin channel.
 //
 // Output: fit results on stdout; <output>_points.csv (data and model at each point) and
 // <output>_curve.csv (model and its components on a fine grid); with ROOT also <output>.pdf.
 
 #include "fsi_calc.hpp"
+
+#include <algorithm>
+#include <set>
 
 #include "Minuit2/FCNBase.h"
 #include "Minuit2/FunctionMinimum.h"
@@ -164,8 +170,17 @@ public:
                     throw std::runtime_error("Unknown parameter '" + p.name + "'");
                 continue;
             }
-            const std::string ch = p.name.substr(0, dot), what = p.name.substr(dot + 1);
+            const std::string ch = p.name.substr(0, dot);
+            std::string what = p.name.substr(dot + 1);
             if (pair_.channel_index(ch) < 0) throw std::runtime_error("Unknown channel in parameter '" + p.name + "'");
+            const auto dot2 = what.find('.');
+            if (dot2 != std::string::npos) {  // <spin channel>.<I>.<what>: isospin amplitude
+                const std::string iso = what.substr(0, dot2);
+                what = what.substr(dot2 + 1);
+                if (iso_index(iso) < 0)
+                    throw std::runtime_error("Parameter '" + p.name + "': pair has no isospin amplitude '" + iso + "'");
+                iso_spin_.insert(ch);
+            }
             if (what != "f0" && what != "f0_im" && what != "d0" && what != "d0_im")
                 throw std::runtime_error("Unknown channel parameter '" + p.name + "' (use f0, f0_im, d0, d0_im)");
         }
@@ -177,10 +192,34 @@ public:
     Source source(const std::vector<double>& v) const {
         return Source::levy(get(v, "R", 2.0), get(v, "alpha", 2.0), get(v, "beta_T", 0.0));
     }
+    // index of isospin label "I0" ("I=0" in the preset), -1 if absent
+    int iso_index(const std::string& iso) const {
+        for (std::size_t j = 0; j < pair_.isospin.labels.size(); ++j) {
+            std::string l = pair_.isospin.labels[j];
+            l.erase(std::remove(l.begin(), l.end(), '='), l.end());
+            if (l == iso) return int(j);
+        }
+        return -1;
+    }
     std::vector<Amplitude> amplitudes(const std::vector<double>& v) const {
+        PairSpec p = pair_;
+        for (const auto& spin : iso_spin_) {
+            std::vector<Amplitude> fI;
+            for (const auto& lab : p.isospin.labels) {
+                std::string l = lab;
+                l.erase(std::remove(l.begin(), l.end(), '='), l.end());
+                const std::string pre = spin + "." + l + ".";
+                if (index_.count(pre + "f0") == 0) { fI.push_back(Amplitude::none()); continue; }
+                fI.push_back(Amplitude::effective_range(cplx(get(v, pre + "f0", 0.0), get(v, pre + "f0_im", 0.0)),
+                                                        cplx(get(v, pre + "d0", 0.0), get(v, pre + "d0_im", 0.0))));
+            }
+            p.set_isospin_amplitudes(spin, fI);
+        }
         std::vector<Amplitude> amps;
-        for (const auto& ch : pair_.channels) {
-            if (index_.count(ch.name + ".f0") == 0) {
+        for (std::size_t c = 0; c < p.channels.size(); ++c) {
+            const auto& ch = p.channels[c];
+            const std::string base = ch.charge_exchange ? ch.name.substr(0, ch.name.size() - 9) : ch.name;
+            if (iso_spin_.count(base) || index_.count(ch.name + ".f0") == 0) {
                 amps.push_back(ch.amp);
                 continue;
             }
@@ -194,6 +233,7 @@ public:
 private:
     PairSpec pair_;
     std::map<std::string, int> index_;
+    std::set<std::string> iso_spin_;  // spin channels whose amplitudes are given per isospin
 };
 
 class Chi2 : public ROOT::Minuit2::FCNBase {

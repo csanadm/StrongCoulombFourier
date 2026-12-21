@@ -5,7 +5,7 @@
 // Pair classes covered:
 //   identical charged    (pp, Xi-Xi-, pi+pi+, K+K+)           eta > 0, exchange term
 //   identical neutral    (Lambda-Lambda, K0sK0s, pi0pi0)       eta = 0, exchange term
-//   non-identical charged (p-Xi-, pi+pi-, p-K-, p-K+)         eta < 0 or > 0, no exchange
+//   non-identical charged (p-Xi-, pi+pi-, p-K-, p-K+)         eta < 0 or > 0, no exchange term
 //   non-identical, one neutral (p-Lambda, p-Sigma0, Lambda-K) eta = 0, no exchange
 //
 // Units: k* in MeV/c at the interface (fm^-1 internally), q in fm^-1, R, f0, d0 in fm,
@@ -93,7 +93,7 @@ Particle deuteron();
 // where K(k) = 1/f_strong(k) + i k is the "unitarity-stripped" inverse strong amplitude
 // (K = k cot(delta) for an elastic channel). For a neutral pair f_c = f_strong.
 struct Amplitude {
-    enum class Kind { None, EffectiveRange, Flatte, Callback };
+    enum class Kind { None, EffectiveRange, Flatte, Callback, Mix };
 
     Kind kind = Kind::None;
 
@@ -110,7 +110,13 @@ struct Amplitude {
     // Callback: complex strong amplitude f_strong(k) [fm], k in fm^-1.
     std::function<cplx(double)> f_strong;
 
-    // Effective range used in the Lednicky-Lyuboshitz finite-range term for Flatte / Callback
+    // Mix: linear combination sum_j mix_coeff[j] * f_c[mix_parts[j]] of Coulomb-modified amplitudes,
+    // all evaluated with the Coulomb interaction of this pair. Used for the elastic and the
+    // charge-exchange amplitudes built from isospin amplitudes (PairSpec::set_isospin_amplitudes).
+    std::vector<double> mix_coeff;
+    std::vector<Amplitude> mix_parts;
+
+    // Effective range used in the Lednicky-Lyuboshitz finite-range term for Flatte / Callback / Mix
     // amplitudes (EffectiveRange uses Re d0). Default 0: no finite-range correction.
     double d0_correction = 0.0;
 
@@ -118,11 +124,13 @@ struct Amplitude {
     static Amplitude effective_range(cplx f0, cplx d0);
     static Amplitude flatte(double mR, double gamma1, double gamma2, double m2a, double m2b);
     static Amplitude callback(std::function<cplx(double)> f_strong, double d0_correction = 0.0);
+    static Amplitude mix(const std::vector<double>& coeff, const std::vector<Amplitude>& parts,
+                         double d0_correction = 0.0);
 
     bool active() const { return kind != Kind::None; }
     // K(k) [fm^-1]; m1, m2 are the pair masses (needed for Flatte)
     cplx K(double k_fminv, double m1, double m2) const;
-    // f_strong(k) [fm] (no Coulomb)
+    // f_strong(k) [fm] (no Coulomb); for Mix the same combination of the parts' f_strong
     cplx f_strong_at(double k_fminv, double m1, double m2) const;
     double d0_finite_range() const;
 };
@@ -131,19 +139,37 @@ struct Amplitude {
 cplx fc_amplitude(const Amplitude& amp, double k_fminv, double eta, double m1, double m2);
 
 // ---------------------------------------------------------------- pair specification
-// A channel is one (spin, isospin) component of the pair, with
-//   weight          : its probability rho_c (all weights of a pair sum to 1),
+// A channel is one spin component of the pair, with
+//   weight          : its probability rho_c (the weights of the ordinary channels sum to 1),
 //   space_symmetry  : +1 / -1 for identical particles (spatially symmetric / antisymmetric
 //                     part of the wave function), 0 for non-identical particles,
-//   amp             : its s-wave strong amplitude (None = Coulomb + quantum statistics only).
+//   amp             : its elastic s-wave strong amplitude (None = Coulomb + quantum statistics only),
+//   charge_exchange : false for an ordinary channel. True for a charge-exchange channel: pairs emitted
+//                     in a partner charge state (e.g. n K0bar for p K-) that end up in the measured one.
+//                     It contributes only the |f|^2 (I3) term, with its amplitude f_x, the Coulomb
+//                     interaction of the measured pair, and no finite-range term; its weight is
+//                     rho_c * w (w: emission rate of the partner pairs relative to the measured ones)
+//                     and does not count in the sum of the weights or in the exchange weight epsilon.
 // The s-wave strong interaction acts only in channels with space_symmetry >= 0.
-// Different channels add incoherently. For isospin channels this assumes that the
-// charge-exchange final states are degenerate in mass (e.g. p Xi- <-> n Xi0).
+// Different channels add incoherently. With w = 1 and amplitudes from isospin amplitudes, the
+// elastic + charge-exchange channels give exactly the isospin-channel sum (equal masses assumed).
 struct Channel {
     std::string name;
     double weight = 1.0;
     int space_symmetry = 0;
     Amplitude amp;
+    bool charge_exchange = false;
+};
+
+// Isospin structure of a pair with a charge-exchange partner: for isospin amplitudes f_I (in the
+// order of labels), the elastic amplitude is sum_I elastic[I] f_I and the charge-exchange amplitude
+// is sum_I exchange[I] f_I (Clebsch-Gordan products; Coulomb-modified amplitudes, Amplitude::mix).
+struct IsospinMap {
+    std::vector<std::string> labels;   // e.g. {"I=0", "I=1"}
+    std::vector<double> elastic;       // |<a|I>|^2
+    std::vector<double> exchange;      // <partner|I><a|I>
+    std::string partner;               // e.g. "n K0bar"
+    bool empty() const { return labels.empty(); }
 };
 
 struct PairSpec {
@@ -151,6 +177,7 @@ struct PairSpec {
     Particle a, b;
     bool identical = false;
     std::vector<Channel> channels;
+    IsospinMap isospin;                 // empty unless the pair has a charge-exchange partner
 
     double reduced_mass() const;        // MeV/c^2
     double inv_bohr_radius() const;     // 1/a_B = z1 z2 alpha mu / (hbar c) [fm^-1], signed; 0 if neutral
@@ -160,6 +187,15 @@ struct PairSpec {
 
     int channel_index(const std::string& channel_name) const;  // -1 if absent
     void set_amplitude(const std::string& channel_name, const Amplitude& amp);
+    // For pairs with an IsospinMap: set the elastic amplitude of spin channel `spin_channel` and the
+    // amplitude of its charge-exchange channel `spin_channel + "-exchange"` from isospin amplitudes
+    // f_I (order of isospin.labels). d0_correction: effective range of the elastic channel for the
+    // finite-range term (default 0: none).
+    void set_isospin_amplitudes(const std::string& spin_channel, const std::vector<Amplitude>& f_I,
+                                double d0_correction = 0.0);
+    // Relative emission rate w of the charge-exchange partner pairs (default 1): sets the weight of
+    // each charge-exchange channel to w times the weight of its spin channel. w = 0 removes them.
+    void set_exchange_rate(double w);
 
     // Identical particles with the unpolarised spin channels filled in automatically:
     //   fermions of spin j: space-symmetric weight j/(2j+1), antisymmetric (j+1)/(2j+1)
@@ -179,7 +215,9 @@ struct PairSpec {
                                    const std::string& name = "");
 
     // Ready-made pair definitions. Only "pp" carries default strong parameters; for all other
-    // presets the channel amplitudes are None until set with set_amplitude().
+    // presets the channel amplitudes are None until set with set_amplitude() (elastic amplitudes) or
+    // set_isospin_amplitudes(). The presets pK-, pXi-, pi+pi- and pi0pi0 have, for each spin channel,
+    // a charge-exchange channel "<spin channel>-exchange" with w = 1.
     static PairSpec preset(const std::string& name);
     static std::vector<std::string> preset_names();
 };
@@ -249,7 +287,8 @@ struct Components {
     double core     = 1.0;  // lambda = 1 correlation (for user-side lambda / feed-down decompositions)
     double coulomb  = 1.0;  // A_c [I1 + epsilon I2]
     double interf   = 0.0;  // strong-Coulomb interference, summed over channels
-    double strong2  = 0.0;  // |f_c|^2 term, summed over channels
+    double strong2  = 0.0;  // |f_c|^2 term, summed over the ordinary channels
+    double exchange = 0.0;  // |f_x|^2 term of the charge-exchange channels
     double effrange = 0.0;  // finite-range (d0) correction, summed over channels
 };
 

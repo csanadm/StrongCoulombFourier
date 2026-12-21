@@ -33,14 +33,14 @@
   ok   k* =  40.0 MeV/c (eta = +0.0000)                              2.7233794    2.7235394   1.6e-04
   ok   k* =  80.0 MeV/c (eta = +0.0000)                              1.5535846    1.5536741   9.0e-05
   ok   k* = 150.0 MeV/c (eta = +0.0000)                              1.0718888    1.0718943   5.4e-06
-[r-space] pXi- (attractive Coulomb), 4 channels, complex f0  (a_B = -49.28 fm, Gauss R = 1.30 fm, n_inner = 32)
+[r-space] pXi- (attractive Coulomb), 2 spin + 2 exchange, complex f0  (a_B = -49.28 fm, Gauss R = 1.30 fm, n_inner = 32)
   ok   k* =   5.0 MeV/c (eta = -0.8009)                              5.9008550    5.9007873   6.8e-05
   ok   k* =  10.0 MeV/c (eta = -0.4004)                              3.1466146    3.1466090   5.6e-06
   ok   k* =  20.0 MeV/c (eta = -0.2002)                              1.9657423    1.9657399   2.3e-06
   ok   k* =  40.0 MeV/c (eta = -0.1001)                              1.4309841    1.4309588   2.5e-05
   ok   k* =  80.0 MeV/c (eta = -0.0501)                              1.1380893    1.1380781   1.1e-05
   ok   k* = 150.0 MeV/c (eta = -0.0267)                              1.0223143    1.0223068   7.4e-06
-[r-space] pi+pi- (attractive Coulomb, light), I=0,2  (a_B = -387.49 fm, Gauss R = 3.00 fm, n_inner = 32)
+[r-space] pi+pi- (attractive Coulomb, light), elastic + exchange  (a_B = -387.49 fm, Gauss R = 3.00 fm, n_inner = 32)
   ok   k* =   5.0 MeV/c (eta = -0.1018)                              1.4087200    1.4087185   1.4e-06
   ok   k* =  10.0 MeV/c (eta = -0.0509)                              1.2108474    1.2108503   2.8e-06
   ok   k* =  20.0 MeV/c (eta = -0.0255)                              1.1094798    1.1094857   5.9e-06
@@ -62,6 +62,20 @@
   ok   k* =  40.0 MeV/c (eta = -0.1001)                              1.2509269    1.2509188   8.1e-06
   ok   k* =  80.0 MeV/c (eta = -0.0501)                              1.1025372    1.1025229   1.4e-05
   ok   k* = 150.0 MeV/c (eta = -0.0267)                              1.0386398    1.0386327   7.1e-06
+[r-space] pi0pi0 (identical neutral, elastic + exchange)  (a_B = inf fm, Gauss R = 2.00 fm, n_inner = 32)
+  ok   k* =   5.0 MeV/c (eta = +0.0000)                              2.0692673    2.0692692   1.9e-06
+  ok   k* =  10.0 MeV/c (eta = +0.0000)                              2.0375080    2.0375122   4.2e-06
+  ok   k* =  20.0 MeV/c (eta = +0.0000)                              1.9197456    1.9197530   7.4e-06
+  ok   k* =  40.0 MeV/c (eta = +0.0000)                              1.5693380    1.5693470   9.0e-06
+  ok   k* =  80.0 MeV/c (eta = +0.0000)                              1.0896246    1.0896270   2.5e-06
+  ok   k* = 150.0 MeV/c (eta = +0.0000)                              1.0038733    1.0038733   5.6e-09
+[r-space] pK- (attractive, elastic + exchange, Martin f0)  (a_B = -83.59 fm, Gauss R = 1.50 fm, n_inner = 32)
+  ok   k* =   5.0 MeV/c (eta = -0.4721)                              2.5334052    2.5334159   1.1e-05
+  ok   k* =  10.0 MeV/c (eta = -0.2361)                              1.5271214    1.5271870   6.6e-05
+  ok   k* =  20.0 MeV/c (eta = -0.1180)                              1.0804346    1.0804144   2.0e-05
+  ok   k* =  40.0 MeV/c (eta = -0.0590)                              0.8666460    0.8665378   1.1e-04
+  ok   k* =  80.0 MeV/c (eta = -0.0295)                              0.8363492    0.8362997   4.9e-05
+  ok   k* = 150.0 MeV/c (eta = -0.0157)                              0.9349045    0.9348985   5.9e-06
 [analytic] eta = 0 non-identical vs Lednicky-Lyuboshitz (Gauss R = 1.5 fm, f0 = 1.1+0.4i)
   ok   k* =   4.0 MeV/c                                              2.0941813    2.0942142   3.3e-05
   ok   k* =  10.0 MeV/c                                              2.0269703    2.0270057   3.5e-05
@@ -74,6 +88,20 @@
   ok   channel splitting, k* = 7                                     0.6630792    0.6630792   0.0e+00
   ok   channel splitting, k* = 33                                    1.4666840    1.4666840   0.0e+00
   ok   per-call amplitude override                                   0.4069809    0.4069809   0.0e+00
+  ok   pK-: exchange (w = 1) == isospin sum, k* = 5                  2.6578673    2.6578673   4.4e-16
+  ok   pK-: exchange (w = 1) == isospin sum, k* = 30                 1.0008504    1.0008504   0.0e+00
+  ok   pK-: exchange (w = 1) == isospin sum, k* = 120                0.9016419    0.9016419   0.0e+00
+  ok   pi0pi0: exchange (w = 1) == isospin sum, k* = 5               2.0971204    2.0971204   0.0e+00
+  ok   pi0pi0: exchange (w = 1) == isospin sum, k* = 30              1.8504051    1.8504051   0.0e+00
+  ok   pi0pi0: exchange (w = 1) == isospin sum, k* = 120             1.0976046    1.0976046   0.0e+00
+  ok   pi+pi-: exchange (w = 1) == isospin sum, k* = 5               1.5430315    1.5430315   0.0e+00
+  ok   pi+pi-: exchange (w = 1) == isospin sum, k* = 30              1.1790507    1.1790507   2.2e-16
+  ok   pi+pi-: exchange (w = 1) == isospin sum, k* = 120             1.0385095    1.0385095   2.2e-16
+  ok   pXi-: exchange (w = 1) == isospin sum, k* = 5                 5.5189436    5.5189436   8.9e-16
+  ok   pXi-: exchange (w = 1) == isospin sum, k* = 30                1.5261388    1.5261388   0.0e+00
+  ok   pXi-: exchange (w = 1) == isospin sum, k* = 120               1.0422990    1.0422990   2.2e-16
+  ok   pK-: C(w = 1/2) = [C(w = 0) + C(w = 1)] / 2                   0.9943144    0.9943144   0.0e+00
+  ok   pK-: exchange term > 0 at k* = 20                             1.0000000    1.0000000   0.0e+00
   ok   Q2 -> k*, equal masses: k* = sqrt(Q2)/2                       0.0500000    0.0500000   5.3e-16
   ok   k* -> Q2 -> k* round trip (p Lambda)                          0.1230000    0.1230000   3.7e-16
   ok   Q2 at threshold = -(m1-m2)^2 (p Lambda)                      -0.0314747   -0.0314747   7.8e-16
@@ -98,8 +126,8 @@
   ok   W4 reflection, eta =  +8.0, xi = 0.600: |W4 - ref|            0.0000000    0.0000000   1.2e-12
   ok   W4 reflection, eta =  +8.0, xi = 30.000: |W4 - ref|           0.0000000    0.0000000   1.1e-16
   ok   W4 reflection, eta = +13.0, xi = 2.000: |W4 - ref|            0.0000000    0.0000000   5.6e-16
-[timing] pp       precompute 50 bins:   123.8 ms (n_inner = 32)
-[timing] pXi-     precompute 50 bins:   110.5 ms (n_inner = 32)
+[timing] pp       precompute 50 bins:    48.4 ms (n_inner = 32)
+[timing] pXi-     precompute 50 bins:    48.3 ms (n_inner = 32)
 [timing] pLambda  precompute 50 bins:     0.1 ms (n_inner = 32)
 
-88 passed, 0 failed (2.1 s)
+114 passed, 0 failed (1.0 s)

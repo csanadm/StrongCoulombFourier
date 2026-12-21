@@ -19,7 +19,7 @@ Supported pair classes:
 
 ## Physics content
 
-For a pair with momentum $k^{\ast}$ in the pair rest frame, the correlation function is a sum over spin (and isospin) channels $c$ with weights $\rho_c$:
+For a pair with momentum $k^{\ast}$ in the pair rest frame, the correlation function is a sum over spin channels $c$ with weights $\rho_c$:
 
 ```math
 C = 1-\lambda+\lambda\Big\lbrace A_c\big[I_1+\varepsilon I_2\big] + \sum_c \rho_c g_c\Big[2k e^{\pi\eta/2}A_c\,{\rm Re}\big[iN^*f_c^{(c)*}I_4\big] + 2k^2e^{\pi\eta}A_c^2\big|f_c^{(c)}\big|^2 I_3 + \Delta C_{\rm eff}^{(c)}\Big]\Big\rbrace ,
@@ -32,6 +32,7 @@ with the Gamow factor $A_c(\eta)$, the Sommerfeld parameter $\eta = 1/(k^{\ast}a
 - **Coulomb sign:** the Bohr radius $a_B = \hbar c/(z_1z_2\alpha_{\rm em}\mu)$ carries the sign of $z_1z_2$, so $\eta<0$ for attractive pairs, and $\eta = 0$ for neutral pairs. For $\eta = 0$ the kernels of $I_3$ and $I_4$ have closed forms and $I_1 = 1$, $I_2 = f_s(2k)$.
 - **Amplitude:** $f_c = 1/[K(k) - 2k\eta h(\eta) - ikA_c]$, where $K(k) = 1/f_{\rm strong} + ik$. Built in: the effective-range form $K = 1/f_0 + d_0k^2/2$ with complex $f_0, d_0$ allowed (inelastic channels), a Flatté form for $s$-wave resonances ($K^0_SK^0_S$), or any user function $f_{\rm strong}(k)$.
 - **Finite-range correction:** the Lednický–Lyuboshitz term $\Delta C_{\rm eff} = -\pi D(\mathbf 0)A_c|f_c|^2\,{\rm Re}\,d_0$.
+- **Charge exchange:** for pairs with a charge-exchange partner ($pK^-\leftrightarrow n\bar K^0$, $p\Xi^-\leftrightarrow n\Xi^0$, $\pi^+\pi^-\leftrightarrow\pi^0\pi^0$), pairs emitted in the partner charge state can end up in the measured one. If they are emitted from the same source with relative rate $w$, each spin channel gets the extra term $\rho_c g_c\,w\,2k^2e^{\pi\eta}A_c^2|f_{x,c}|^2I_3$ with the charge-exchange amplitude $f_{x,c}$. With $w=1$ and amplitudes from isospin amplitudes this is exactly the usual sum over isospin channels.
 - **Sources:** spherical Lévy sources with $f_s(q)=\exp[-(qR)^\alpha]$, so $R$ is the usual Lévy scale of $C_2 = 1+\lambda e^{-(2k^\ast R)^\alpha}$. For non-identical particles with single-particle scales $R_1$, $R_2$ and a common $\alpha$, $R^\alpha = (R_1^\alpha + R_2^\alpha)/2$. Optionally the source is spherical in LCMS and boosted with $\beta_T$; any other spherical (or direction-averaged) source can be passed as $f_s(q)$.
 
 The formalism combines and extends:
@@ -71,7 +72,7 @@ The formalism combines and extends:
   | $R_{\min}$ for 10% (fm) | 3.5 | 2.5 | 2.0 | 1.7 | 1.6 | 1.4 |
 
   Below these limits it underestimates the strong-interaction part, strongly for compact sources: for a Gaussian with $R=1.2$ fm the pp peak comes out about 0.8 too low, and for a Cauchy source with $R=1$ fm it gives $C_2<0$. **This matters for $p\Lambda$, $p\Xi^-$ and $\Lambda\Lambda$ in small systems ($R \approx 1$–1.5 fm):** treat it as a systematic uncertainty. Switching it off does not help: in the tested cases the error without it is comparable or larger (for a Gaussian with $R=1.2$ fm, +105% instead of −19% at $k^\ast = 20$ MeV/$c$). The limits above are for pp; for other pairs the error depends on the interaction. For Flatté and callback amplitudes the term uses an effective range that you supply (`d0_correction`, default 0, i.e. no finite-range term); it is not computed from $dK_c/d(k^2)$.
-- **Partial waves and channels.** Only $s$-wave strong interactions are included. Channels add incoherently. For isospin channels this assumes isospin-symmetric emission (all charge states with the $I_3$ of the measured pair emitted at the same rate and from the same source) and that the charge-exchange final states are degenerate in mass (e.g. $p\Xi^-\leftrightarrow n\Xi^0$); coupled-channel threshold effects and the Lednický correction for inelastic channels are not included.
+- **Partial waves and channels.** Only $s$-wave strong interactions are included. Spin channels add incoherently. The charge-exchange term uses the Coulomb interaction of the measured pair and neglects the mass difference to the partner state (e.g. $n\bar K^0$ lies 5.2 MeV above $pK^-$); it has no finite-range term. Coupled-channel threshold effects and the Lednický correction for inelastic channels are not included.
 - **Presets carry no strong parameters** except pp ($f_0 = 7.82$ fm, $d_0 = 2.77$ fm). For all other pairs, set the amplitude of each channel yourself; a channel with no amplitude gets Coulomb and quantum statistics only.
 - **One dimension.** The model gives $C(k^{\ast})$ averaged over pair directions. Only the direction-averaged source matters, so a shifted source for non-identical pairs can be passed through its angle-averaged $f_s(q)$. Direction-dependent 3D correlation functions are not implemented.
 
@@ -148,17 +149,20 @@ The data file has three columns, `x  C(x)  err`; lines starting with `#` are com
 | `pp`, `Xi-Xi-`, `LambdaLambda` | identical spin-½ | `singlet` (¼, strong), `triplet` (¾, QS only) |
 | `pi+pi+`, `K+K+` | identical spin-0 | `s-wave` (1) |
 | `K0sK0s` | identical spin-0 | `s-wave` (½, the K⁰K̄⁰ part, strong), `K0K0` (½, QS only) |
-| `pi0pi0` | identical spin-0 | `I=0` (⅓), `I=2` (⅔) |
+| `pi0pi0` | identical spin-0 | `s-wave` (1), `s-wave-exchange` (from π⁺π⁻) |
 | `pLambda` | non-identical spin-½ + spin-½ | `singlet` (¼), `triplet` (¾) |
-| `pXi-` | non-identical, attractive | `I0S0` (⅛), `I0S1` (⅜), `I1S0` (⅛), `I1S1` (⅜) |
-| `pi+pi-` | non-identical, attractive | `I=0` (⅔), `I=2` (⅓) |
-| `pK-` / `pK+` | non-identical, attractive / repulsive | `I=0`, `I=1` (½ each) / `I=1` (1) |
+| `pXi-` | non-identical, attractive | `singlet` (¼), `triplet` (¾), `singlet-exchange`, `triplet-exchange` (from nΞ⁰) |
+| `pi+pi-` | non-identical, attractive | `s-wave` (1), `s-wave-exchange` (from π⁰π⁰) |
+| `pK-` / `pK+` | non-identical, attractive / repulsive | `s-wave` (1), `s-wave-exchange` (from nK̄⁰) / `s-wave` (1) |
 
 Other pairs: `PairSpec::identical_pair(particle, amplitude)` fills in the spin channels for any spin. `PairSpec::nonidentical_pair(a, b, channels)` takes explicit channels.
 
+The `-exchange` channels contribute only the $|f_x|^2$ term (no interference term, no finite-range term), with weight $w\rho_c$; the default is $w=1$, and `set_exchange_rate(w)` changes it ($w=0$ removes them). The elastic and charge-exchange amplitudes can be set directly with `set_amplitude`, or from isospin amplitudes with `set_isospin_amplitudes(spin_channel, {f_I0, f_I1})` (order of `isospin.labels`: I = 0, 1 for pK⁻ and pΞ⁻, I = 0, 2 for ππ), which sets both. Isospin-built amplitudes get no finite-range term unless you pass `d0_correction`.
+
 Notes on the weights:
 
-- `pi+pi-`: pions are treated as identical isovector bosons, so the s-wave of a π⁺π⁻ pair belongs to the symmetrised charge state, with I = 0 and I = 2 weights ⅔ and ⅓ (the elastic amplitude is (2f₀ + f₂)/3). The squared Clebsch–Gordan coefficients of the ordered state |+−⟩, ⅓, ½, ⅙, would halve the strong part. The same holds for any pair of particles from one isospin multiplet (π⁺π⁰, K⁺K⁰, pn, Ξ⁰Ξ⁻): weight each channel by the s-wave of the symmetrised (or antisymmetrised) charge state.
+- `pi+pi-`: pions are treated as identical isovector bosons, so the s-wave of a π⁺π⁻ pair belongs to the symmetrised charge state, with I = 0 and I = 2 weights ⅔ and ⅓: the elastic amplitude is (2f₀ + f₂)/3 and the charge-exchange amplitude (from π⁰π⁰) is √2(f₂ − f₀)/3. The squared Clebsch–Gordan coefficients of the ordered state |+−⟩, ⅓, ½, ⅙, would halve the strong part. The same holds for any pair of particles from one isospin multiplet (π⁺π⁰, K⁺K⁰, pn, Ξ⁰Ξ⁻).
+- `pK-`, `pXi-`: elastic amplitude (f₀ + f₁)/2, charge-exchange amplitude (f₁ − f₀)/2, per spin channel.
 - `K0sK0s`: for symmetric K⁰/K̄⁰ production half of the K⁰_S K⁰_S pairs come from K⁰K̄⁰, which interact through f₀(980) and a₀(980); use the amplitude (f_f₀ + f_a₀)/2 in the `s-wave` channel. The other half (K⁰K⁰, K̄⁰K̄⁰) carries only Bose–Einstein correlations.
 
 ## Using the library in your own fit
@@ -168,9 +172,12 @@ Notes on the weights:
 using namespace fsi;
 
 // 1. Pair: a preset plus your strong parameters (Lednicky sign: f0 > 0 attractive)
-PairSpec pair = PairSpec::preset("pXi-");
-pair.set_amplitude("I0S0", Amplitude::effective_range({f0_re, f0_im}, d0));   // complex f0 allowed
-pair.set_amplitude("I1S1", Amplitude::effective_range(f0_b, d0_b));
+PairSpec pair = PairSpec::preset("pLambda");
+pair.set_amplitude("singlet", Amplitude::effective_range({f0_re, f0_im}, d0));   // complex f0 allowed
+pair.set_amplitude("triplet", Amplitude::effective_range(f0_b, d0_b));
+// pairs with a charge-exchange partner, e.g. p Xi-: elastic + charge-exchange amplitudes from isospin amplitudes
+//   PairSpec pxi = PairSpec::preset("pXi-");
+//   pxi.set_isospin_amplitudes("singlet", {Amplitude::effective_range(f0_I0, d0_I0), Amplitude::effective_range(f0_I1, d0_I1)});
 
 // 2. Once: kernels on your k* bin centres [MeV/c] (or set_qinv_bins with q_inv = 2k* in GeV/c)
 FsiCalculator calc(pair);

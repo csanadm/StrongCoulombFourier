@@ -48,17 +48,22 @@ PYBIND11_MODULE(strongcoulomb, m) {
         .def_static("flatte", &Amplitude::flatte, py::arg("mR"), py::arg("gamma1"), py::arg("gamma2"),
                     py::arg("m2a"), py::arg("m2b"))
         .def_static("callback", &Amplitude::callback, py::arg("f_strong"), py::arg("d0_correction") = 0.0)
+        .def_static("mix", &Amplitude::mix, py::arg("coeff"), py::arg("parts"), py::arg("d0_correction") = 0.0)
         .def_readwrite("f0", &Amplitude::f0)
         .def_readwrite("d0", &Amplitude::d0)
         .def("active", &Amplitude::active);
 
     py::class_<Channel>(m, "Channel")
-        .def(py::init([](std::string n, double w, int s, Amplitude a) { return Channel{std::move(n), w, s, std::move(a)}; }),
-             py::arg("name"), py::arg("weight"), py::arg("space_symmetry") = 0, py::arg("amp") = Amplitude::none())
+        .def(py::init([](std::string n, double w, int s, Amplitude a, bool x) {
+                 return Channel{std::move(n), w, s, std::move(a), x};
+             }),
+             py::arg("name"), py::arg("weight"), py::arg("space_symmetry") = 0, py::arg("amp") = Amplitude::none(),
+             py::arg("charge_exchange") = false)
         .def_readwrite("name", &Channel::name)
         .def_readwrite("weight", &Channel::weight)
         .def_readwrite("space_symmetry", &Channel::space_symmetry)
-        .def_readwrite("amp", &Channel::amp);
+        .def_readwrite("amp", &Channel::amp)
+        .def_readwrite("charge_exchange", &Channel::charge_exchange);
 
     py::class_<PairSpec>(m, "PairSpec")
         .def_static("preset", &PairSpec::preset, py::arg("name"))
@@ -76,6 +81,10 @@ PYBIND11_MODULE(strongcoulomb, m) {
         .def_readwrite("identical", &PairSpec::identical)
         .def_readwrite("channels", &PairSpec::channels)
         .def("set_amplitude", &PairSpec::set_amplitude, py::arg("channel"), py::arg("amp"))
+        .def("set_isospin_amplitudes", &PairSpec::set_isospin_amplitudes, py::arg("spin_channel"), py::arg("f_I"),
+             py::arg("d0_correction") = 0.0)
+        .def("set_exchange_rate", &PairSpec::set_exchange_rate, py::arg("w"))
+        .def("isospin_labels", [](const PairSpec& p) { return p.isospin.labels; })
         .def("channel_names", [](const PairSpec& p) {
             std::vector<std::string> n;
             for (const auto& c : p.channels) n.push_back(c.name);
@@ -103,10 +112,12 @@ PYBIND11_MODULE(strongcoulomb, m) {
         .def_readonly("interf", &Components::interf)
         .def_readonly("strong2", &Components::strong2)
         .def_readonly("effrange", &Components::effrange)
+        .def_readonly("exchange", &Components::exchange)
         .def("__repr__", [](const Components& c) {
             return "Components(total=" + std::to_string(c.total) + ", core=" + std::to_string(c.core) +
                    ", coulomb=" + std::to_string(c.coulomb) + ", interf=" + std::to_string(c.interf) +
-                   ", strong2=" + std::to_string(c.strong2) + ", effrange=" + std::to_string(c.effrange) + ")";
+                   ", strong2=" + std::to_string(c.strong2) + ", effrange=" + std::to_string(c.effrange) +
+                   ", exchange=" + std::to_string(c.exchange) + ")";
         });
 
     py::enum_<InnerRule>(m, "InnerRule").value("Single", InnerRule::Single).value("Mapped", InnerRule::Mapped).value("Legacy", InnerRule::Legacy);

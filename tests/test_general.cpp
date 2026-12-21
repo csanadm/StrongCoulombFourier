@@ -6,7 +6,8 @@
 //    non-identical attractive / repulsive / neutral, multi-channel and complex amplitudes,
 //    Gaussian and Cauchy (alpha = 1) sources. Finite-range (d0) term off in both.
 // 2. eta = 0 vs the analytic Lednicky-Lyuboshitz formula (Gaussian source).
-// 3. Identities: channel splitting, kinematics round trips, numerical D(0), Levy2, Flatte unitarity.
+// 3. Identities: channel splitting, charge-exchange channels vs isospin sum, kinematics round trips,
+//    numerical D(0), Levy2, Flatte unitarity.
 
 #include "fsi_calc.hpp"
 #include "rspace_reference.hpp"
@@ -96,30 +97,39 @@ int main() {
         cases.push_back({"pLambda (non-identical, one neutral), 2 channels", p, false, 1.3, ks, tol});
     }
     {
+        // elastic and charge-exchange amplitudes of the two spin channels from isospin amplitudes
         auto p = PairSpec::preset("pXi-");
-        p.set_amplitude("I0S0", Amplitude::effective_range(cplx(-1.0, 0.6), cplx(1.0, 0.0)));
-        p.set_amplitude("I0S1", Amplitude::effective_range(0.6, 2.0));
-        p.set_amplitude("I1S0", Amplitude::effective_range(-0.4, 3.0));
-        p.set_amplitude("I1S1", Amplitude::effective_range(0.3, 1.5));
-        cases.push_back({"pXi- (attractive Coulomb), 4 channels, complex f0", p, false, 1.3, ks, tol});
+        p.set_isospin_amplitudes("singlet", {Amplitude::effective_range(cplx(-1.0, 0.6), cplx(1.0, 0.0)),
+                                             Amplitude::effective_range(-0.4, 3.0)});
+        p.set_isospin_amplitudes("triplet", {Amplitude::effective_range(0.6, 2.0), Amplitude::effective_range(0.3, 1.5)});
+        cases.push_back({"pXi- (attractive Coulomb), 2 spin + 2 exchange, complex f0", p, false, 1.3, ks, tol});
     }
     {
         auto p = PairSpec::preset("pi+pi-");
-        p.set_amplitude("I=0", Amplitude::effective_range(0.31, 0.0));
-        p.set_amplitude("I=2", Amplitude::effective_range(-0.06, 0.0));
-        cases.push_back({"pi+pi- (attractive Coulomb, light), I=0,2", p, false, 3.0, ks, tol});
+        p.set_isospin_amplitudes("s-wave", {Amplitude::effective_range(0.31, 0.0), Amplitude::effective_range(-0.06, 0.0)});
+        cases.push_back({"pi+pi- (attractive Coulomb, light), elastic + exchange", p, false, 3.0, ks, tol});
     }
     {
         auto p = PairSpec::preset("pK+");
-        p.set_amplitude("I=1", Amplitude::effective_range(-0.3, 0.0));
+        p.set_amplitude("s-wave", Amplitude::effective_range(-0.3, 0.0));
         cases.push_back({"pK+ (repulsive, unequal masses)", p, false, 1.5, ks, tol});
     }
     cases.push_back({"pp, Cauchy source (alpha = 1)", PairSpec::preset("pp"), true, 1.5, ks_hi, tol});
     {
         auto p = PairSpec::preset("pXi-");
-        p.set_amplitude("I0S0", Amplitude::effective_range(cplx(-1.0, 0.6), cplx(1.0, 0.0)));
-        p.set_amplitude("I1S1", Amplitude::effective_range(0.3, 1.5));
+        p.set_isospin_amplitudes("singlet", {Amplitude::effective_range(cplx(-1.0, 0.6), cplx(1.0, 0.0)), Amplitude::none()});
+        p.set_isospin_amplitudes("triplet", {Amplitude::none(), Amplitude::effective_range(0.3, 1.5)});
         cases.push_back({"pXi-, Cauchy source (alpha = 1)", p, true, 1.5, ks_hi, tol});
+    }
+    {
+        // charge exchange for identical particles (pi0 pi0 fed from pi+ pi-) and a strong one (p K-)
+        auto p = PairSpec::preset("pi0pi0");
+        p.set_isospin_amplitudes("s-wave", {Amplitude::effective_range(0.31, 0.0), Amplitude::effective_range(-0.06, 0.0)});
+        cases.push_back({"pi0pi0 (identical neutral, elastic + exchange)", p, false, 2.0, ks, tol});
+        auto q = PairSpec::preset("pK-");
+        q.set_isospin_amplitudes("s-wave", {Amplitude::effective_range(cplx(-1.70, 0.68), 0.0),
+                                            Amplitude::effective_range(cplx(0.37, 0.60), 0.0)});
+        cases.push_back({"pK- (attractive, elastic + exchange, Martin f0)", q, false, 1.5, ks, tol});
     }
     for (const auto& c : cases) run_rspace(c);
 
@@ -165,6 +175,52 @@ int main() {
         c3.set_amplitude("singlet", amps[0]);
         c3.set_kstar_bins({7.0});
         check("per-call amplitude override", c1.evaluate(0, s, 1.0, amps).total, c3.C(0, s, 1.0), 1e-14);
+    }
+    {
+        // Charge-exchange channels with w = 1 reproduce the isospin-channel sum (finite-range term off),
+        // and C is linear in the exchange rate w.
+        const Source s = Source::levy(1.5, 1.6);
+        const std::vector<double> kb = {5.0, 30.0, 120.0};
+        auto iso_sum = [&](const PairSpec& charge, const std::vector<Channel>& iso, const char* label) {
+            PairSpec old = charge;
+            old.channels = iso;
+            old.isospin = IsospinMap{};
+            FsiCalculator cn(charge), co(old);
+            cn.set_finite_range(false);
+            co.set_finite_range(false);
+            cn.set_kstar_bins(kb);
+            co.set_kstar_bins(kb);
+            for (std::size_t i = 0; i < kb.size(); ++i) {
+                char buf[80];
+                std::snprintf(buf, sizeof buf, "%s: exchange (w = 1) == isospin sum, k* = %.0f", label, kb[i]);
+                check(buf, cn.C(i, s), co.C(i, s), 1e-12);
+            }
+        };
+        const Amplitude a0 = Amplitude::effective_range(cplx(-1.70, 0.68), 0.0), a1 = Amplitude::effective_range(cplx(0.37, 0.60), 0.0);
+        PairSpec pk = PairSpec::preset("pK-");
+        pk.set_isospin_amplitudes("s-wave", {a0, a1});
+        iso_sum(pk, {{"I=0", 0.5, 0, a0}, {"I=1", 0.5, 0, a1}}, "pK-");
+        const Amplitude b0 = Amplitude::effective_range(0.31, 0.0), b2 = Amplitude::effective_range(-0.06, 0.0);
+        PairSpec pz = PairSpec::preset("pi0pi0");
+        pz.set_isospin_amplitudes("s-wave", {b0, b2});
+        iso_sum(pz, {{"I=0", 1.0 / 3.0, +1, b0}, {"I=2", 2.0 / 3.0, +1, b2}}, "pi0pi0");
+        PairSpec pm = PairSpec::preset("pi+pi-");
+        pm.set_isospin_amplitudes("s-wave", {b0, b2});
+        iso_sum(pm, {{"I=0", 2.0 / 3.0, 0, b0}, {"I=2", 1.0 / 3.0, 0, b2}}, "pi+pi-");
+        const Amplitude x00 = Amplitude::effective_range(cplx(-1.0, 0.6), 1.0), x01 = Amplitude::effective_range(0.6, 2.0);
+        const Amplitude x10 = Amplitude::effective_range(-0.4, 3.0), x11 = Amplitude::effective_range(0.3, 1.5);
+        PairSpec px = PairSpec::preset("pXi-");
+        px.set_isospin_amplitudes("singlet", {x00, x10});
+        px.set_isospin_amplitudes("triplet", {x01, x11});
+        iso_sum(px, {{"I0S0", 0.125, 0, x00}, {"I0S1", 0.375, 0, x01}, {"I1S0", 0.125, 0, x10}, {"I1S1", 0.375, 0, x11}}, "pXi-");
+        // linearity in w
+        PairSpec p0 = pk, ph = pk;
+        p0.set_exchange_rate(0.0);
+        ph.set_exchange_rate(0.5);
+        FsiCalculator c0(p0), ch(ph), c1(pk);
+        for (auto* c : {&c0, &ch, &c1}) c->set_kstar_bins({20.0});
+        check("pK-: C(w = 1/2) = [C(w = 0) + C(w = 1)] / 2", ch.C(0, s), 0.5 * (c0.C(0, s) + c1.C(0, s)), 1e-13);
+        check("pK-: exchange term > 0 at k* = 20", c1.evaluate(0, s).exchange > 0.0 ? 1.0 : 0.0, 1.0, 0.0);
     }
     {
         check("Q2 -> k*, equal masses: k* = sqrt(Q2)/2", kstar_from_Q2(0.01, 0.938, 0.938), 0.05, 1e-14);

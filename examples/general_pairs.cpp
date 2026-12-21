@@ -2,7 +2,8 @@
 // general_curves.csv (plot with examples/plot_general.py).
 //
 // The strong parameters below are ILLUSTRATIVE (chosen to show each class clearly);
-// they are not recommended physics values. Set your own with PairSpec::set_amplitude().
+// they are not recommended physics values. Set your own with PairSpec::set_amplitude() or,
+// for pairs with a charge-exchange partner, PairSpec::set_isospin_amplitudes().
 #include "fsi_calc.hpp"
 
 #include <cstdio>
@@ -47,13 +48,14 @@ int main() {
         p.set_amplitude("triplet", Amplitude::effective_range(1.66, 3.78));
         entries.push_back({"pLambda", p, Source::levy(1.3, 1.6), false});
     }
-    // non-identical, attractive Coulomb, complex f0 in one channel
+    // non-identical, attractive Coulomb: elastic and charge-exchange (n Xi0 -> p Xi-) amplitudes of the
+    // two spin channels, built from isospin amplitudes (I = 0, 1); complex f0 in one of them
     {
         auto p = PairSpec::preset("pXi-");
-        p.set_amplitude("I0S0", Amplitude::effective_range(cplx(-1.0, 0.6), 1.0));
-        p.set_amplitude("I0S1", Amplitude::effective_range(0.6, 2.0));
-        p.set_amplitude("I1S0", Amplitude::effective_range(-0.4, 3.0));
-        p.set_amplitude("I1S1", Amplitude::effective_range(0.3, 1.5));
+        p.set_isospin_amplitudes("singlet", {Amplitude::effective_range(cplx(-1.0, 0.6), 1.0),
+                                             Amplitude::effective_range(-0.4, 3.0)});
+        p.set_isospin_amplitudes("triplet", {Amplitude::effective_range(0.6, 2.0),
+                                             Amplitude::effective_range(0.3, 1.5)});
         entries.push_back({"pXi-", p, Source::levy(1.3, 1.6), false});
     }
     // Coulomb only, attractive vs repulsive
@@ -63,7 +65,7 @@ int main() {
     for (int i = 0; i < 120; ++i) ks.push_back(2.0 + 2.5 * i);
 
     FILE* f = std::fopen("general_curves.csv", "w");
-    std::fprintf(f, "pair,kstar_MeV,C,coulomb,interf,strong2\n");
+    std::fprintf(f, "pair,kstar_MeV,C,coulomb,interf,strong2\n");  // strong2: all |f|^2 terms, charge exchange included
     for (const auto& e : entries) {
         FsiCalculator calc(e.pair);
         calc.set_finite_range(e.finite_range);
@@ -73,7 +75,7 @@ int main() {
                     calc.evaluate_direct(10.0, e.src).total);
         for (std::size_t i = 0; i < ks.size(); ++i) {
             const auto c = calc.evaluate(i, e.src, 1.0);
-            std::fprintf(f, "%s,%.3f,%.6f,%.6f,%.6f,%.6f\n", e.label, ks[i], c.total, c.coulomb, c.interf, c.strong2);
+            std::fprintf(f, "%s,%.3f,%.6f,%.6f,%.6f,%.6f\n", e.label, ks[i], c.total, c.coulomb, c.interf, c.strong2 + c.exchange);
         }
     }
     std::fclose(f);
