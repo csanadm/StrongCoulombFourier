@@ -4,6 +4,8 @@ This folder reproduces the figures and tables of
 
 M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*.
 
+The derivations of the paper's results are on Zenodo, [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
+
 All calculations use the library in `../include` and `../src`. The CSV files here are the outputs used in the paper, so each plot can be redrawn without rerunning the calculation. The C++ steps need a C++17 compiler. The Python steps need `numpy` and `matplotlib`; the exact-solution steps also need `scipy` and `mpmath`.
 
 | Paper item | Steps (run in `paper/` unless noted) | Outputs |
