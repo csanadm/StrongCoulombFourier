@@ -37,9 +37,9 @@ with the Gamow factor $A_c(\eta)$, the Sommerfeld parameter $\eta = 1/(k^{\ast}a
 
 The formalism combines and extends:
 
-- D. Kincses, M. Nagy, M. Csanád, *Phys. Rev. C* **102**, 064912 (2020), arXiv:1912.01381
-- M. Nagy, A. Purzsa, M. Csanád, D. Kincses, *Eur. Phys. J. C* **83**, 1015 (2023), arXiv:2308.10745
-- M. Nagy, M. Csanád, D. Kincses, *Eur. Phys. J. C* **86**, 560 (2026), arXiv:2601.19626
+- D. Kincses, M. Nagy, M. Csanád, [*Phys. Rev. C* **102**, 064912 (2020)](https://doi.org/10.1103/PhysRevC.102.064912), [arXiv:1912.01381](https://arxiv.org/abs/1912.01381)
+- M. Nagy, A. Purzsa, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **83**, 1015 (2023)](https://doi.org/10.1140/epjc/s10052-023-12161-y), [arXiv:2308.10745](https://arxiv.org/abs/2308.10745)
+- M. Nagy, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **86**, 560 (2026)](https://doi.org/10.1140/epjc/s10052-026-15776-z), [arXiv:2601.19626](https://arxiv.org/abs/2601.19626)
 - M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081) (this code)
 
 The step-by-step derivations of all formulas used in the code are in

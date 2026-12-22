@@ -25,5 +25,6 @@ __pycache__/
 /paper/alpha_R_scan_driver
 /paper/finite_range_driver
 /paper/fr_scan_driver
+/paper/general_pairs
 /paper/*.pdf
 /paper/*.png
