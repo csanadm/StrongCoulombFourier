@@ -239,3 +239,7 @@ The method builds on these earlier papers and codes:
 - D. Kincses, M. Nagy, M. Csanád, [*Phys. Rev. C* **102**, 064912 (2020)](https://doi.org/10.1103/PhysRevC.102.064912), [arXiv:1912.01381](https://arxiv.org/abs/1912.01381): Coulomb and strong interactions for Lévy sources, numerical ("brute-force") calculation (code: [StrongCoulombLevyBEC](https://github.com/csanadm/StrongCoulombLevyBEC))
 - M. Nagy, A. Purzsa, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **83**, 1015 (2023)](https://doi.org/10.1140/epjc/s10052-023-12161-y), [arXiv:2308.10745](https://arxiv.org/abs/2308.10745): the Fourier-space method, one-dimensional, Coulomb interaction only (code: [CoulCorrLevyIntegral](https://github.com/csanadm/CoulCorrLevyIntegral))
 - M. Nagy, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **86**, 560 (2026)](https://doi.org/10.1140/epjc/s10052-026-15776-z), [arXiv:2601.19626](https://arxiv.org/abs/2601.19626): the Fourier-space method for non-spherical sources in three dimensions, Coulomb interaction only (code: [FemtoLevy3D](https://github.com/csanadm/FemtoLevy3D))
+
+## License
+
+MIT, see [LICENSE](LICENSE).

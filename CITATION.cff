@@ -1,0 +1,67 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+type: software
+title: StrongCoulombFourier
+authors:
+  - family-names: Nagy
+    given-names: Márton
+    affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+    orcid: "https://orcid.org/0000-0001-7887-681X"
+  - family-names: Fejes
+    given-names: Fanni
+    affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+  - family-names: Kincses
+    given-names: Dániel
+    affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+    orcid: "https://orcid.org/0000-0002-8880-6732"
+  - family-names: Csanád
+    given-names: Máté
+    affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+    orcid: "https://orcid.org/0000-0002-3154-6925"
+repository-code: "https://github.com/csanadm/StrongCoulombFourier"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs"
+  authors:
+    - family-names: Nagy
+      given-names: Márton
+      affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+      orcid: "https://orcid.org/0000-0001-7887-681X"
+    - family-names: Fejes
+      given-names: Fanni
+      affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+    - family-names: Kincses
+      given-names: Dániel
+      affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+      orcid: "https://orcid.org/0000-0002-8880-6732"
+    - family-names: Csanád
+      given-names: Máté
+      affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+      orcid: "https://orcid.org/0000-0002-3154-6925"
+  year: 2026
+  journal: "arXiv:2612.35081"
+  doi: 10.48550/arXiv.2612.35081
+  url: "https://arxiv.org/abs/2612.35081"
+references:
+  - type: report
+    title: "Coulomb and strong final-state interactions in femtoscopy with Lévy sources: detailed derivations"
+    authors:
+      - family-names: Nagy
+        given-names: Márton
+        affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+        orcid: "https://orcid.org/0000-0001-7887-681X"
+      - family-names: Fejes
+        given-names: Fanni
+        affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+      - family-names: Kincses
+        given-names: Dániel
+        affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+        orcid: "https://orcid.org/0000-0002-8880-6732"
+      - family-names: Csanád
+        given-names: Máté
+        affiliation: "Eötvös Loránd University, Institute of Physics and Astronomy, Budapest, Hungary"
+        orcid: "https://orcid.org/0000-0002-3154-6925"
+    year: 2026
+    doi: 10.5281/zenodo.25224710
+    url: "https://doi.org/10.5281/zenodo.25224710"
