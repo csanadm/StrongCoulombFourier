@@ -2,7 +2,7 @@
 
 This folder reproduces the figures and tables of
 
-M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*.
+M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081).
 
 The derivations of the paper's results are on Zenodo, [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
 

@@ -40,7 +40,7 @@ The formalism combines and extends:
 - D. Kincses, M. Nagy, M. Csanád, *Phys. Rev. C* **102**, 064912 (2020), arXiv:1912.01381
 - M. Nagy, A. Purzsa, M. Csanád, D. Kincses, *Eur. Phys. J. C* **83**, 1015 (2023), arXiv:2308.10745
 - M. Nagy, M. Csanád, D. Kincses, *Eur. Phys. J. C* **86**, 560 (2026), arXiv:2601.19626
-- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, arXiv:XXXX.XXXXX (this code)
+- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081) (this code)
 
 The step-by-step derivations of all formulas used in the code are in
 
@@ -231,4 +231,4 @@ On one CPU core of a laptop (Intel i7-1255U), with 50 bins and the default 48 no
 
 ## Citation
 
-If you use this code, please cite the papers listed under Physics content. The detailed derivations can be cited as [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
+If you use this code, please cite M. Nagy, F. Fejes, D. Kincses, M. Csanád, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081), together with the papers listed under Physics content. The detailed derivations can be cited as [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
