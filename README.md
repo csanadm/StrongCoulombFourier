@@ -17,6 +17,8 @@ Supported pair classes:
 
 *Output of `fit_txt examples/configs/pLambda.cfg` on the shipped synthetic $p\Lambda$ data (true values $R = 1.25$ fm, $\alpha = 1.70$, $\lambda = 0.60$). The same fitter with `examples/configs/pp.cfg` reproduces the pp fit below.*
 
+If you use this code, please cite the paper listed under [Citation](#citation).
+
 ## Physics content
 
 For a pair with momentum $k^{\ast}$ in the pair rest frame, the correlation function is a sum over spin channels $c$ with weights $\rho_c$:
@@ -35,16 +37,7 @@ with the Gamow factor $A_c(\eta)$, the Sommerfeld parameter $\eta = 1/(k^{\ast}a
 - **Charge exchange:** for pairs with a charge-exchange partner ($pK^-\leftrightarrow n\bar K^0$, $p\Xi^-\leftrightarrow n\Xi^0$, $\pi^+\pi^-\leftrightarrow\pi^0\pi^0$), pairs emitted in the partner charge state can end up in the measured one. If they are emitted from the same source with relative rate $w$, each spin channel gets the extra term $\rho_c g_c\,w\,2k^2e^{\pi\eta}A_c^2|f_{x,c}|^2I_3$ with the charge-exchange amplitude $f_{x,c}$. With $w=1$ and amplitudes from isospin amplitudes this is exactly the usual sum over isospin channels.
 - **Sources:** spherical Lévy sources with $f_s(q)=\exp[-(qR)^\alpha]$, so $R$ is the usual Lévy scale of $C_2 = 1+\lambda e^{-(2k^\ast R)^\alpha}$. For non-identical particles with single-particle scales $R_1$, $R_2$ and a common $\alpha$, $R^\alpha = (R_1^\alpha + R_2^\alpha)/2$. Optionally the source is spherical in LCMS and boosted with $\beta_T$; any other spherical (or direction-averaged) source can be passed as $f_s(q)$.
 
-The formalism combines and extends:
-
-- D. Kincses, M. Nagy, M. Csanád, [*Phys. Rev. C* **102**, 064912 (2020)](https://doi.org/10.1103/PhysRevC.102.064912), [arXiv:1912.01381](https://arxiv.org/abs/1912.01381)
-- M. Nagy, A. Purzsa, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **83**, 1015 (2023)](https://doi.org/10.1140/epjc/s10052-023-12161-y), [arXiv:2308.10745](https://arxiv.org/abs/2308.10745)
-- M. Nagy, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **86**, 560 (2026)](https://doi.org/10.1140/epjc/s10052-026-15776-z), [arXiv:2601.19626](https://arxiv.org/abs/2601.19626)
-- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081) (this code)
-
-The step-by-step derivations of all formulas used in the code are in
-
-- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong final-state interactions in femtoscopy with Lévy sources: detailed derivations*, Zenodo (2026), [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710)
+The formulas are given in the paper listed under [Citation](#citation), and their step-by-step derivations are on Zenodo, [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
 
 ## Example correlation functions
 
@@ -231,4 +224,18 @@ On one CPU core of a laptop (Intel i7-1255U), with 50 bins and the default 48 no
 
 ## Citation
 
-If you use this code, please cite M. Nagy, F. Fejes, D. Kincses, M. Csanád, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081), together with the papers listed under Physics content. The detailed derivations can be cited as [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710).
+If you use this code, please cite:
+
+- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong interactions in femtoscopy: a Fourier-space calculation for identical and non-identical pairs*, [arXiv:2612.35081](https://arxiv.org/abs/2612.35081)
+
+The step-by-step derivations of the formulas can be cited separately:
+
+- M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong final-state interactions in femtoscopy with Lévy sources: detailed derivations*, Zenodo (2026), [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710)
+
+## Previous papers
+
+The method builds on these earlier papers and codes:
+
+- D. Kincses, M. Nagy, M. Csanád, [*Phys. Rev. C* **102**, 064912 (2020)](https://doi.org/10.1103/PhysRevC.102.064912), [arXiv:1912.01381](https://arxiv.org/abs/1912.01381): Coulomb and strong interactions for Lévy sources, numerical ("brute-force") calculation (code: [StrongCoulombLevyBEC](https://github.com/csanadm/StrongCoulombLevyBEC))
+- M. Nagy, A. Purzsa, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **83**, 1015 (2023)](https://doi.org/10.1140/epjc/s10052-023-12161-y), [arXiv:2308.10745](https://arxiv.org/abs/2308.10745): the Fourier-space method, one-dimensional, Coulomb interaction only (code: [CoulCorrLevyIntegral](https://github.com/csanadm/CoulCorrLevyIntegral))
+- M. Nagy, M. Csanád, D. Kincses, [*Eur. Phys. J. C* **86**, 560 (2026)](https://doi.org/10.1140/epjc/s10052-026-15776-z), [arXiv:2601.19626](https://arxiv.org/abs/2601.19626): the Fourier-space method for non-spherical sources in three dimensions, Coulomb interaction only (code: [FemtoLevy3D](https://github.com/csanadm/FemtoLevy3D))
