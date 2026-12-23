@@ -71,7 +71,7 @@ The formulas are given in the paper listed under [Citation](#citation), and thei
   Below these limits it underestimates the strong-interaction part, strongly for compact sources: for a Gaussian with $R=1.2$ fm the pp peak comes out about 0.8 too low, and for a Cauchy source with $R=1$ fm it gives $C_2<0$. **This matters for $p\Lambda$, $p\Xi^-$ and $\Lambda\Lambda$ in small systems ($R \approx 1$–1.5 fm):** treat it as a systematic uncertainty. Switching it off does not help: in the tested cases the error without it is comparable or larger (for a Gaussian with $R=1.2$ fm, +105% instead of −19% at $k^\ast = 20$ MeV/$c$). The limits above are for pp; for other pairs the error depends on the interaction. For Flatté and callback amplitudes the term uses an effective range that you supply (`d0_correction`, default 0, i.e. no finite-range term); it is not computed from $dK_c/d(k^2)$.
 - **Partial waves and channels.** Only $s$-wave strong interactions are included. Spin channels add incoherently. The charge-exchange term uses the Coulomb interaction of the measured pair and neglects the mass difference to the partner state (e.g. $n\bar K^0$ lies 5.2 MeV above $pK^-$); it has no finite-range term. Coupled-channel threshold effects and the Lednický correction for inelastic channels are not included.
 - **Presets carry no strong parameters** except pp ($f_0 = 7.82$ fm, $d_0 = 2.77$ fm). For all other pairs, set the amplitude of each channel yourself; a channel with no amplitude gets Coulomb and quantum statistics only.
-- **One dimension.** The model gives $C(k^{\ast})$ averaged over pair directions. Only the direction-averaged source matters, so a shifted source for non-identical pairs can be passed through its angle-averaged $f_s(q)$. Direction-dependent 3D correlation functions are not implemented.
+- **One dimension.** The model gives $C(k^{\ast})$ averaged over pair directions. Only the direction-averaged source matters, so a shifted source for non-identical pairs can be passed through its angle-averaged $f_s(q)$. Direction-dependent 3D correlation functions are not implemented here; for pp pairs they are provided by [StrongCoulombFourier3D](https://github.com/csanadm/StrongCoulombFourier3D) ([arXiv:2612.36996](https://arxiv.org/abs/2612.36996)).
 
 ## Directory layout
 
@@ -231,6 +231,10 @@ If you use this code, please cite:
 The step-by-step derivations of the formulas can be cited separately:
 
 - M. Nagy, F. Fejes, D. Kincses, M. Csanád, *Coulomb and strong final-state interactions in femtoscopy with Lévy sources: detailed derivations*, Zenodo (2026), [doi:10.5281/zenodo.25224710](https://doi.org/10.5281/zenodo.25224710)
+
+The three-dimensional extension for pp pairs, with its own code, is:
+
+- M. Nagy, M. Csanád, *Three-dimensional proton–proton femtoscopy: direction dependence of final-state-interaction effects*, [arXiv:2612.36996](https://arxiv.org/abs/2612.36996) (code: [StrongCoulombFourier3D](https://github.com/csanadm/StrongCoulombFourier3D))
 
 ## Previous papers
 
